@@ -33,6 +33,13 @@ export const metadata: Metadata = {
 export default function PagesRoute() {
   return (
     <section aria-label="Document tunnel">
+      {/* The scene cannot ask for these until three.js has parsed and React has
+          hydrated, which on a phone is most of a second during which the
+          network sits idle. Asking for them here puts both on the wire with the
+          HTML, so by the time the scene boots they are usually already in the
+          cache. Keep these in step with the two fetches in tunnel-client. */}
+      <link rel="preload" as="fetch" type="application/json" href="/docs.json" />
+      <link rel="preload" as="image" type="image/webp" href="/atlas/atlas-0.webp" />
       <TunnelClient />
     </section>
   );

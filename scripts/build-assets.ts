@@ -32,9 +32,9 @@ const CELL_W = 256;
 const CELL_H = 330;
 const COLS = 15;
 const ROWS = 12;
+/** The most cells one sheet will ever hold; the sheet itself is cropped to
+ *  however many of them the corpus actually fills. */
 const PER_ATLAS = COLS * ROWS;
-const ATLAS_W = COLS * CELL_W;
-const ATLAS_H = ROWS * CELL_H;
 
 const ROOT = path.resolve(__dirname, "..");
 const CONTENT_DIR = path.join(ROOT, "src", "content");
@@ -536,20 +536,33 @@ async function main() {
 
   for (let a = 0; a < atlasCount; a++) {
     const slice = docs.slice(a * PER_ATLAS, (a + 1) * PER_ATLAS);
+
+    // Only as much sheet as this many documents need. The grid used to be the
+    // full 15x12 whatever the corpus size, so 27 documents shipped a
+    // 3840x3960 sheet that was four fifths black — fifteen megapixels for the
+    // browser to decode, mipmap and hold in video memory in order to show two
+    // and a half. Roughly square keeps the longest edge well inside the
+    // 4096-pixel texture limit that older mobile GPUs have.
+    let cols = Math.min(COLS, Math.max(1, Math.ceil(Math.sqrt(slice.length))));
+    if (Math.ceil(slice.length / cols) > ROWS) cols = COLS;
+    const rows = Math.ceil(slice.length / cols);
+    const sheetW = cols * CELL_W;
+    const sheetH = rows * CELL_H;
+
     const composites = await Promise.all(
       slice.map(async (doc, i) => {
-        const col = i % COLS;
-        const row = Math.floor(i / COLS);
+        const col = i % cols;
+        const row = Math.floor(i / cols);
         const buf = await sharp(Buffer.from(pageSvg(doc))).png().toBuffer();
         packed.push({
           ...doc,
           atlas: a,
-          u: (col * CELL_W) / ATLAS_W,
+          u: (col * CELL_W) / sheetW,
           // WebGL samples from the bottom-left; the atlas is laid out from the
           // top. Flip here, once, rather than in the shader on every fragment.
-          v: 1 - ((row + 1) * CELL_H) / ATLAS_H,
-          w: CELL_W / ATLAS_W,
-          h: CELL_H / ATLAS_H,
+          v: 1 - ((row + 1) * CELL_H) / sheetH,
+          w: CELL_W / sheetW,
+          h: CELL_H / sheetH,
         });
         return { input: buf, left: col * CELL_W, top: row * CELL_H };
       }),
@@ -557,14 +570,14 @@ async function main() {
 
     const out = path.join(OUT_ATLAS_DIR, `atlas-${a}.webp`);
     const info = await sharp({
-      create: { width: ATLAS_W, height: ATLAS_H, channels: 3, background: "#000000" },
+      create: { width: sheetW, height: sheetH, channels: 3, background: "#000000" },
     })
       .composite(composites)
       .webp({ quality: 70 })
       .toFile(out);
     bytes += info.size;
     console.log(
-      `atlas-${a}.webp  ${slice.length} pages  ${ATLAS_W}x${ATLAS_H}  ${(info.size / 1024).toFixed(0)} KB`,
+      `atlas-${a}.webp  ${slice.length} pages  ${sheetW}x${sheetH}  ${(info.size / 1024).toFixed(0)} KB`,
     );
   }
 

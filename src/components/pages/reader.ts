@@ -1,11 +1,12 @@
 /**
  * reader.ts — the document overlay.
  *
- * Pagination is done by the browser, not by arithmetic: the prose flows into a
- * CSS multi-column box the width of one page, and turning a page is a
- * translate by one column. That means the page count is always right, at any
- * zoom, on any screen, for any length of document — which guessing at
- * characters-per-page never manages.
+ * The prose is one continuous column you scroll, not a stack of fixed pages.
+ * It used to be a CSS multi-column box turned one column at a time, which was
+ * accurate about where a page break fell and wrong about everything else: a
+ * paragraph could sit half on one page and half on the next, the buttons moved
+ * text sideways rather than down, and a wheel flick did nothing at all. Reading
+ * long prose wants a scroll. The paper is the frame; the text runs through it.
  *
  * The overlay is sized to the exact on-screen rectangle the flown page ends
  * on, so the handover from the 3D thumbnail to real text has nothing to line
@@ -38,20 +39,20 @@ export class Reader {
   private flow: HTMLDivElement;
   private titleEl: HTMLHeadingElement;
   private metaEl: HTMLParagraphElement;
-  private pageEl: HTMLSpanElement;
-  private prevBtn: HTMLButtonElement;
-  private nextBtn: HTMLButtonElement;
+  private progEl: HTMLDivElement;
+  private progFill: HTMLDivElement;
+  private readEl: HTMLSpanElement;
   private zoomBtn: HTMLButtonElement;
   private openBtn: HTMLAnchorElement;
   private closeBtn: HTMLButtonElement;
 
-  private page = 0;
-  private pageCount = 1;
   private zoom = 1;
   private doc: DocPayload | null = null;
   private lastFocus: HTMLElement | null = null;
   private onCloseRequest: () => void;
   private keyHandler: (e: KeyboardEvent) => void;
+  private scrollHandler: () => void;
+  private progRaf = 0;
 
   constructor(onCloseRequest: () => void) {
     this.onCloseRequest = onCloseRequest;
@@ -71,14 +72,20 @@ export class Reader {
     head.append(this.metaEl, this.titleEl);
     this.sheet.appendChild(head);
 
+    // How far through the document you are. A scroll has no page numbers, so
+    // this is the only orientation on offer — it sits on the seam between the
+    // heading and the prose, where a reader already looks.
+    this.progEl = el("div", "pg-prog");
+    this.progFill = el("div", "pg-prog-fill");
+    this.progEl.appendChild(this.progFill);
+    this.sheet.appendChild(this.progEl);
+
     this.flow = el("div", "pg-flow");
     this.flow.tabIndex = 0;
     this.sheet.appendChild(this.flow);
 
     const foot = el("footer", "pg-sheet-foot");
-    this.prevBtn = button("Previous page", "‹", () => this.turn(-1));
-    this.nextBtn = button("Next page", "›", () => this.turn(1));
-    this.pageEl = el("span", "pg-pageno");
+    this.readEl = el("span", "pg-read");
     this.zoomBtn = button("Change text size", "Aa", () => this.cycleZoom());
     this.openBtn = document.createElement("a");
     this.openBtn.className = "pg-btn pg-btn-wide";
@@ -87,11 +94,22 @@ export class Reader {
     this.closeBtn.classList.add("pg-btn-wide");
 
     const nav = el("div", "pg-foot-nav");
-    nav.append(this.prevBtn, this.pageEl, this.nextBtn);
+    nav.append(this.readEl);
     const acts = el("div", "pg-foot-acts");
     acts.append(this.zoomBtn, this.openBtn, this.closeBtn);
     foot.append(nav, acts);
     this.sheet.appendChild(foot);
+
+    // One rAF per burst of scroll events: the readout is cosmetic and must not
+    // put layout reads on the critical path of a flick.
+    this.scrollHandler = () => {
+      if (this.progRaf) return;
+      this.progRaf = requestAnimationFrame(() => {
+        this.progRaf = 0;
+        this.showProgress();
+      });
+    };
+    this.flow.addEventListener("scroll", this.scrollHandler, { passive: true });
 
     // Focus trap. The dialog owns the tab ring while it is open.
     this.keyHandler = (e: KeyboardEvent) => {
@@ -101,16 +119,10 @@ export class Reader {
         this.onCloseRequest();
         return;
       }
-      if (e.key === "ArrowRight" || e.key === "PageDown") {
-        e.preventDefault();
-        this.turn(1);
-        return;
-      }
-      if (e.key === "ArrowLeft" || e.key === "PageUp") {
-        e.preventDefault();
-        this.turn(-1);
-        return;
-      }
+      // Scrolling keys drive the prose wherever focus happens to be, including
+      // on a footer button. Without this they would reach the tunnel behind
+      // and fly the camera while someone is reading.
+      if (this.scrollKey(e)) return;
       if (e.key !== "Tab") return;
       const focusable = this.focusable();
       if (!focusable.length) return;
@@ -125,6 +137,36 @@ export class Reader {
       }
     };
     document.addEventListener("keydown", this.keyHandler);
+  }
+
+  /** Returns true when the key was a scroll and has been handled. */
+  private scrollKey(e: KeyboardEvent): boolean {
+    if (e.metaKey || e.ctrlKey || e.altKey) return false;
+    const el = document.activeElement;
+    if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return false;
+    const page = Math.max(80, this.flow.clientHeight - 60);
+    const line = 90;
+    let by = 0;
+    switch (e.key) {
+      case "ArrowDown": by = line; break;
+      case "ArrowUp": by = -line; break;
+      case "PageDown":
+      case " ": by = page; break;
+      case "PageUp": by = -page; break;
+      case "Home":
+        e.preventDefault();
+        this.flow.scrollTo({ top: 0 });
+        return true;
+      case "End":
+        e.preventDefault();
+        this.flow.scrollTo({ top: this.flow.scrollHeight });
+        return true;
+      default:
+        return false;
+    }
+    e.preventDefault();
+    this.flow.scrollBy({ top: by });
+    return true;
   }
 
   private focusable(): HTMLElement[] {
@@ -152,12 +194,12 @@ export class Reader {
       bar.style.width = `${52 + ((i * 37) % 44)}%`;
       this.flow.appendChild(bar);
     }
-    this.pageEl.textContent = "…";
+    this.readEl.textContent = "…";
+    this.progFill.style.transform = "scaleX(0)";
   }
 
   async load(doc: DocPayload) {
     this.doc = doc;
-    this.page = 0;
     this.titleEl.textContent = doc.title;
     this.metaEl.textContent = doc.meta;
     this.openBtn.href = doc.href;
@@ -166,7 +208,10 @@ export class Reader {
     else this.openBtn.removeAttribute("download");
 
     this.flow.innerHTML = "";
-    this.flow.scrollLeft = 0;
+    // "auto" everywhere a position is restored rather than travelled to: the
+    // sheet scrolls smoothly for a key press, but a zoom change or a resize
+    // must put you back where you were without a visible slide.
+    this.flow.scrollTo({ top: 0, behavior: "auto" });
 
     if (doc.kind === "pdf" && doc.file) {
       // No pdfjs-dist in the bundle: the corpus holds no PDFs today, and the
@@ -191,50 +236,37 @@ export class Reader {
 
     this.root.classList.remove("is-loading");
     this.applyZoom();
-    this.measure();
-    this.render();
-    // Focus the prose, not a button: a reader should open ready to read.
+    this.showProgress();
+    // Focus the prose, not a button: a reader should open ready to read, and
+    // the scroll keys should land on the text without a click first.
     this.flow.focus({ preventScroll: true });
   }
 
-  /** Column count is whatever the browser actually laid out. */
-  private measure() {
+  /** The readout and the bar, from whatever the browser actually laid out. */
+  private showProgress() {
     if (this.flow.classList.contains("is-pdf")) {
-      this.pageCount = 1;
+      this.progEl.hidden = true;
+      this.readEl.textContent = "";
       return;
     }
-    const w = this.flow.clientWidth;
-    if (w <= 0) {
-      this.pageCount = 1;
-      return;
-    }
-    const gap = parseFloat(getComputedStyle(this.flow).columnGap || "0") || 0;
-    this.pageCount = Math.max(1, Math.round(this.flow.scrollWidth / (w + gap)));
-    if (this.page >= this.pageCount) this.page = this.pageCount - 1;
-  }
-
-  private render() {
-    const w = this.flow.clientWidth;
-    const gap = parseFloat(getComputedStyle(this.flow).columnGap || "0") || 0;
-    this.flow.scrollTo({ left: this.page * (w + gap), behavior: "auto" });
-    this.pageEl.textContent = `${this.page + 1} / ${this.pageCount}`;
-    this.prevBtn.disabled = this.page === 0;
-    this.nextBtn.disabled = this.page >= this.pageCount - 1;
-  }
-
-  private turn(dir: number) {
-    const next = this.page + dir;
-    if (next < 0 || next >= this.pageCount) return;
-    this.page = next;
-    this.render();
+    this.progEl.hidden = false;
+    const span = this.flow.scrollHeight - this.flow.clientHeight;
+    const frac = span > 4 ? Math.min(1, Math.max(0, this.flow.scrollTop / span)) : 1;
+    this.progFill.style.transform = `scaleX(${frac.toFixed(4)})`;
+    this.readEl.textContent = span > 4 ? `${Math.round(frac * 100)}% read` : "whole page";
   }
 
   private cycleZoom() {
+    // Hold your place in the text across a size change, rather than snapping
+    // back to the top of a document you were halfway through.
+    const span = this.flow.scrollHeight - this.flow.clientHeight;
+    const frac = span > 4 ? this.flow.scrollTop / span : 0;
     const i = ZOOMS.indexOf(this.zoom);
     this.zoom = ZOOMS[(i + 1) % ZOOMS.length];
     this.applyZoom();
-    this.measure();
-    this.render();
+    const next = this.flow.scrollHeight - this.flow.clientHeight;
+    this.flow.scrollTo({ top: Math.round(frac * Math.max(0, next)), behavior: "auto" });
+    this.showProgress();
   }
 
   private applyZoom() {
@@ -244,9 +276,12 @@ export class Reader {
   /** Re-measure after a viewport change. */
   relayout(r: ReaderRect) {
     if (this.root.hidden) return;
+    const span = this.flow.scrollHeight - this.flow.clientHeight;
+    const frac = span > 4 ? this.flow.scrollTop / span : 0;
     this.setRect(r);
-    this.measure();
-    this.render();
+    const next = this.flow.scrollHeight - this.flow.clientHeight;
+    this.flow.scrollTo({ top: Math.round(frac * Math.max(0, next)), behavior: "auto" });
+    this.showProgress();
   }
 
   hide() {
@@ -277,6 +312,8 @@ export class Reader {
 
   destroy() {
     document.removeEventListener("keydown", this.keyHandler);
+    this.flow.removeEventListener("scroll", this.scrollHandler);
+    if (this.progRaf) cancelAnimationFrame(this.progRaf);
     this.root.remove();
   }
 }

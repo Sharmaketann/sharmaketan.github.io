@@ -30,6 +30,8 @@ import { ListView } from "./listView";
 import { buildOpenTimeline, buildCrossfade, computeReadPose, OPEN_MS, type SavedCamera } from "./transition";
 
 const TRACK = 24000;
+/** Kept in step with the preload link in src/app/pages/page.tsx. */
+const ATLAS_0 = "/atlas/atlas-0.webp";
 
 type Status = "loading" | "ready" | "nowebgl" | "error";
 
@@ -367,6 +369,18 @@ export default function TunnelClient() {
     // ---- boot ---------------------------------------------------------------
     (async () => {
       try {
+        // Both requests go out together. The sheet's URL does not depend on
+        // the index — atlases are numbered from zero — so waiting for docs.json
+        // to come back before asking for the texture spent a whole round trip
+        // on nothing. /pages also preloads both in its HTML, so on a second
+        // visit this usually resolves out of the cache.
+        const loader = new THREE.TextureLoader();
+        const texP = new Promise<THREE.Texture>((resolve, reject) =>
+          loader.load(ATLAS_0, resolve, undefined, reject),
+        );
+        // Mark it handled: if docs.json rejects first, nobody ever awaits this.
+        void texP.catch(() => {});
+
         const res = await fetch("/docs.json", { cache: "force-cache" });
         if (!res.ok) throw new Error(`docs.json ${res.status}`);
         docs = (await res.json()) as DocRecord[];
@@ -375,11 +389,7 @@ export default function TunnelClient() {
         setDocCount(docs.length);
         list.setEntries(docs.map((d) => ({ ...d })));
 
-        const atlasIds = Array.from(new Set(docs.map((d) => d.atlas))).sort((a, b) => a - b);
-        const loader = new THREE.TextureLoader();
-        const first = await new Promise<THREE.Texture>((resolve, reject) =>
-          loader.load(`/atlas/atlas-${atlasIds[0]}.webp`, resolve, undefined, reject),
-        );
+        const first = await texP;
         if (disposed) {
           first.dispose();
           return;
@@ -390,7 +400,7 @@ export default function TunnelClient() {
         first.magFilter = THREE.LinearFilter;
         first.anisotropy = Math.min(4, renderer!.capabilities.getMaxAnisotropy());
 
-        const visible = docs.filter((d) => d.atlas === atlasIds[0]);
+        const visible = docs.filter((d) => d.atlas === 0);
         tunnel = new Tunnel(visible, [first], { count: COUNT, still: reduced });
         scene!.add(tunnel.group);
 

@@ -13,7 +13,7 @@ Live at `/pages`. Currently `noindex` — see [Before it goes public](#before-it
 | `tunnel-client.tsx` | The mount point. Owns the renderer, the layer order, picking, history, and all open/close state. Start here. |
 | `tunnel.ts` | The helix of pages. One `InstancedMesh`, one draw call, recycled as the camera passes. |
 | `scroll.ts` | Depth. A Lenis instance in `infinite` mode, accumulating per-frame deltas so the shaft has no bottom. |
-| `reader.ts` | The overlay. Prose flows into a CSS multi-column box, so the page count is measured rather than guessed. |
+| `reader.ts` | The overlay. One continuous column of prose that you scroll; the bar under the heading says how far through you are. |
 | `transition.ts` | One GSAP timeline per open, played forward to read and reversed to close. |
 | `listView.ts` | The same archive as a searchable list. The accessible representation, not a fallback. |
 | `counter.ts` | The depth readout in the corner. |
@@ -51,7 +51,7 @@ That writes:
 
 | Output | What it is | Size today |
 | --- | --- | --- |
-| `public/atlas/atlas-0.webp` | Every page thumbnail in one 3840×3960 sheet | 83 KB |
+| `public/atlas/atlas-0.webp` | Every page thumbnail in one sheet, cropped to the corpus (1536×1650 today) | 59 KB |
 | `public/atlas/manifest.json` | Atlas dimensions and cell grid | 108 B |
 | `public/docs.json` | The index: id, title, meta, kind, href, page count | 7.4 KB |
 | `public/doc/<id>.json` | One file per document, holding the prose blocks | 184 KB total, 16 KB at worst |
@@ -91,6 +91,40 @@ committed, so the build does not regenerate them — if you add a document and
 forget `pnpm build:assets`, the tunnel will simply not show it. There is no CI
 step that catches that yet.
 
+## What the first second is spent on
+
+Nothing is on screen until three things have happened: the route's JavaScript
+arrives, React hydrates, and the index and the atlas come back. Only the third
+is the scene's to control, so:
+
+- **`/pages` preloads `/docs.json` and `/atlas/atlas-0.webp` in its HTML.**
+  The scene cannot ask for them until three.js has parsed and React has
+  hydrated — on a phone that is most of a second with the network idle. The two
+  preload links in `src/app/pages/page.tsx` must stay in step with the two
+  requests in `tunnel-client.tsx`.
+- **The two requests go out together.** The sheet's URL does not depend on the
+  index, so waiting for `docs.json` before asking for the texture spent a round
+  trip on nothing.
+- **The sheet is cropped to the corpus.** It used to be the full 15×12 grid
+  whatever the corpus size: 27 documents shipped a 3840×3960 texture that was
+  four fifths black, fifteen megapixels to decode, mipmap and hold in video
+  memory to show two and a half.
+
+One thing is still left on the table, because it lives in a file this feature
+does not own. Next serves everything in `public/` as
+`cache-control: public, max-age=0, must-revalidate`, so the index, the atlas
+and every document are revalidated on every visit. Six lines in
+`next.config.js` would fix all three:
+
+```js
+async headers() {
+  return [
+    { source: "/atlas/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=86400, stale-while-revalidate=604800" }] },
+    { source: "/doc/:path*", headers: [{ key: "Cache-Control", value: "public, max-age=3600, stale-while-revalidate=86400" }] },
+  ];
+}
+```
+
 ## Budgets it is held to
 
 Measured on a production build at 1280×800:
@@ -110,6 +144,9 @@ which is `dynamic(..., { ssr: false })`. Nothing here reaches the shared bundle.
 - Arrow keys and Page Up / Page Down fly the camera; Home returns to the start.
   They are inert while the list or the reader is open, and never fire while a
   text field has focus.
+- Inside the reader the same keys scroll the prose instead, wherever focus
+  happens to be, plus Home and End. The prose takes focus when a document
+  opens, so a wheel or a key works without clicking first.
 - No WebGL, or a scene that fails to start → the list view, with the same
   reader and the same `#doc-…` URLs.
 - The canvas is `aria-hidden`. A tunnel of paper has nothing useful to say to

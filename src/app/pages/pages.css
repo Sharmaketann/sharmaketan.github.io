@@ -241,23 +241,52 @@ body.pg-lock {
   font-weight: 600;
 }
 
-/* The prose flows into columns one page wide; turning a page scrolls by one
-   column. The browser decides how many pages there are, which is why the
-   count is right at any size and any zoom. */
+/* One continuous column, scrolled. Paged columns were accurate about where a
+   break fell and wrong about reading: paragraphs were cut in half and a wheel
+   flick did nothing. The sheet is the frame, the prose runs through it. */
 .pg-flow {
   flex: 1;
   min-height: 0;
   padding: clamp(14px, 2.4vh, 24px) clamp(18px, 3vw, 34px);
-  columns: auto 1;
-  column-gap: clamp(18px, 3vw, 34px);
-  overflow: hidden;
+  overflow-y: auto;
+  overflow-x: hidden;
+  /* The tunnel is behind this sheet. Without containment, finishing the prose
+     hands the rest of the gesture to the camera mid-sentence. */
+  overscroll-behavior: contain;
+  scroll-behavior: smooth;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(42, 40, 36, 0.3) transparent;
   font-family: Georgia, "Times New Roman", serif;
   font-size: 1rem;
   line-height: 1.62;
-  scroll-behavior: auto;
 }
+.pg-flow::-webkit-scrollbar { width: 9px; }
+.pg-flow::-webkit-scrollbar-track { background: transparent; }
+.pg-flow::-webkit-scrollbar-thumb {
+  background: rgba(42, 40, 36, 0.26);
+  border: 3px solid transparent;
+  border-radius: 9px;
+  background-clip: content-box;
+}
+.pg-flow::-webkit-scrollbar-thumb:hover { background-color: rgba(42, 40, 36, 0.45); }
 .pg-flow:focus-visible { outline: 2px solid #9a6b1f; outline-offset: -4px; }
-.pg-flow.is-pdf { columns: auto; padding: 0; }
+.pg-flow.is-pdf { padding: 0; overflow: hidden; }
+
+/* How far through the document you are: the only orientation a scroll offers
+   in place of a page number. */
+.pg-prog {
+  height: 2px;
+  background: rgba(42, 40, 36, 0.1);
+  overflow: hidden;
+}
+.pg-prog[hidden] { display: none; }
+.pg-prog-fill {
+  height: 100%;
+  background: #9a6b1f;
+  transform: scaleX(0);
+  transform-origin: left center;
+  transition: transform 120ms linear;
+}
 
 .pg-b-p { margin: 0 0 0.85em; }
 .pg-b-h {
@@ -325,9 +354,8 @@ body.pg-lock {
 .pg-btn:focus-visible { outline: 2px solid #9a6b1f; outline-offset: 2px; }
 .pg-btn-wide { padding: 0 13px; }
 
-.pg-pageno {
-  min-width: 56px;
-  text-align: center;
+.pg-read {
+  min-width: 72px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 11px;
   color: #6d675d;
@@ -433,6 +461,8 @@ body.pg-lock {
   .pg-curtain { animation: none; opacity: 0; visibility: hidden; }
   .pg-flick, .pg-skel { animation: none; }
   .pg-back, .pg-toggle, .pg-btn, .pg-list-title { transition: none; }
+  .pg-flow { scroll-behavior: auto; }
+  .pg-prog-fill { transition: none; }
 }
 
 /* ---- phones -------------------------------------------------------------- */

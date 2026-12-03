@@ -42,6 +42,7 @@ const PDF_SRC_DIR = path.join(ROOT, "docs-src");
 const OUT_ATLAS_DIR = path.join(ROOT, "public", "atlas");
 const OUT_PDF_DIR = path.join(ROOT, "public", "pdf");
 const OUT_DOCS = path.join(ROOT, "public", "docs.json");
+const OUT_DOC_DIR = path.join(ROOT, "public", "doc");
 const MANIFEST = path.join(OUT_ATLAS_DIR, "manifest.json");
 
 // Paper-and-brass. Mirrors the tokens the tunnel shader uses so the thumbnails
@@ -55,11 +56,19 @@ const RED = "#b4231f";
 
 type Kind = "post" | "project" | "pdf";
 
+interface Block {
+  /** h = heading, p = paragraph, c = code or pre-formatted. */
+  t: "h" | "p" | "c";
+  s: string;
+}
+
 interface SourceDoc {
   id: string;
   title: string;
   meta: string;
   body: string;
+  /** Readable content for the overlay reader, kept out of docs.json. */
+  blocks: Block[];
   kind: Kind;
   href: string;
   file: string;
@@ -108,6 +117,89 @@ function mdxToProse(body: string): string {
     .trim();
 }
 
+/**
+ * Structure for the reader. The flat prose above is right for deciding how
+ * long a rule should be on a 256px thumbnail; it is wrong for something a
+ * person actually reads, which needs its paragraphs and headings back.
+ */
+function mdxToBlocks(body: string): Block[] {
+  // Fenced code comes out first, so nothing inside a fence is ever mistaken
+  // for markup and no backtick in a snippet reaches the markdown passes.
+  const fences: string[] = [];
+  let src = body.replace(/```[\s\S]*?```/g, (m) => {
+    fences.push(m.replace(/^```[^\n]*\n?/, "").replace(/```\s*$/, "").trimEnd());
+    return `\n\n\u0000FENCE${fences.length - 1}\u0000\n\n`;
+  });
+
+  src = src
+    .replace(/<style>[\s\S]*?<\/style>/g, "")
+    .replace(/<svg[\s\S]*?<\/svg>/g, "")
+    .replace(/<figure[\s\S]*?<\/figure>/g, "")
+    .replace(/^[ \t]*(?:import|export)\s[^\n]*$/gm, "");
+
+  const out: Block[] = [];
+  for (const raw of src.split(/\n{2,}/)) {
+    const chunk = raw.trim();
+    if (!chunk) continue;
+
+    const fence = /^\u0000FENCE(\d+)\u0000$/.exec(chunk);
+    if (fence) {
+      const code = fences[Number(fence[1])];
+      if (code) out.push({ t: "c", s: code });
+      continue;
+    }
+
+    // A heading ends a paragraph even without a blank line after it, which is
+    // how most of these posts are actually written.
+    let buf: string[] = [];
+    const flush = () => {
+      const text = toProseText(buf.join("\n"));
+      buf = [];
+      if (text && !/^-{3,}$/.test(text)) out.push({ t: "p", s: text });
+    };
+    for (const line of chunk.split("\n")) {
+      const head = /^#{1,6}\s+(.*)$/.exec(line.trim());
+      if (head) {
+        flush();
+        const h = toProseText(head[1]);
+        if (h) out.push({ t: "h", s: h });
+      } else {
+        buf.push(line);
+      }
+    }
+    flush();
+  }
+  return out;
+}
+
+/**
+ * Markdown and JSX down to the words someone actually wants to read.
+ *
+ * Order matters. Links are unwrapped before tags are stripped, because a
+ * tag pattern that is allowed to run past a "<" will happily swallow a
+ * sentence and leave the bare URL behind — which is exactly what the reader
+ * used to show.
+ */
+function toProseText(s: string): string {
+  return (
+    s
+      .replace(/!\[[^\]]*\]\([^)]*\)/g, "")
+      .replace(/\[([^\]]*)\]\([^)]*\)/g, "$1")
+      // A tag may span newlines but never another "<".
+      .replace(/<\/?[A-Za-z][^<>]*>/g, " ")
+      .replace(/<\/?[A-Za-z][^<>]*$/g, " ")
+      // Expression containers orphaned by a stripped element.
+      .replace(/\{[^{}]*\}/g, " ")
+      .replace(/^[ \t]*[>\-*+]\s+/gm, "")
+      .replace(/^[ \t]*\d+\.\s+/gm, "")
+      .replace(/`([^`]*)`/g, "$1")
+      .replace(/[*_]{1,3}([^*_]+)[*_]{1,3}/g, "$1")
+      .replace(/\s*\n\s*/g, " ")
+      .replace(/\s{2,}/g, " ")
+      .trim()
+  );
+}
+
 async function readPosts(): Promise<SourceDoc[]> {
   const files = (await readdir(CONTENT_DIR)).filter((f) => f.endsWith(".mdx")).sort();
   const docs: SourceDoc[] = [];
@@ -122,6 +214,7 @@ async function readPosts(): Promise<SourceDoc[]> {
       title: data.title || slug,
       meta: data.publishedAt ? formatDate(data.publishedAt) : "Note",
       body: prose,
+      blocks: mdxToBlocks(body),
       kind: "post",
       href: `/blog/${slug}`,
       file: "",
@@ -159,6 +252,12 @@ async function readProjects(): Promise<SourceDoc[]> {
       title: w.title,
       meta: w.org,
       body: prose,
+      blocks: [
+        { t: "p" as const, s: w.summary },
+        ...w.points.map((pt) => ({ t: "p" as const, s: pt })),
+        { t: "h" as const, s: "Stack" },
+        { t: "p" as const, s: w.stack.join(" · ") },
+      ],
       kind: "project" as const,
       href: `/projects#${slugify(w.title)}`,
       file: "",
@@ -176,6 +275,11 @@ async function readProjects(): Promise<SourceDoc[]> {
       title,
       meta: "Side project",
       body: prose,
+      blocks: [
+        { t: "p" as const, s: a.description },
+        { t: "h" as const, s: "Built with" },
+        { t: "p" as const, s: a.tags.join(" · ") },
+      ],
       kind: "project" as const,
       href: `/projects#${slugify(title)}`,
       file: "",
@@ -223,6 +327,7 @@ async function readPdfs(): Promise<SourceDoc[]> {
       title: f.replace(/\.pdf$/i, "").replace(/[-_]/g, " "),
       meta: "PDF",
       body: text.replace(/\s+/g, " ").trim(),
+      blocks: [],
       kind: "pdf",
       href: `/pdf/${f}`,
       file: `/pdf/${f}`,
@@ -463,7 +568,28 @@ async function main() {
     );
   }
 
-  await writeFile(OUT_DOCS, JSON.stringify(packed, null, 0));
+  // docs.json is fetched before the first frame, so it carries only what the
+  // tunnel needs to place and texture a page. The prose lives in one file per
+  // document, fetched when that document is actually opened.
+  const index = packed.map(({ blocks, body, ...rest }) => rest);
+  await writeFile(OUT_DOCS, JSON.stringify(index, null, 0));
+
+  await mkdir(OUT_DOC_DIR, { recursive: true });
+  for (const d of packed) {
+    await writeFile(
+      path.join(OUT_DOC_DIR, `${d.id}.json`),
+      JSON.stringify({
+        id: d.id,
+        title: d.title,
+        meta: d.meta,
+        kind: d.kind,
+        href: d.href,
+        file: d.file,
+        pages: d.pages,
+        blocks: d.blocks,
+      }),
+    );
+  }
   await writeFile(
     MANIFEST,
     JSON.stringify({ fingerprint, built: new Date().toISOString(), docs: docs.length, atlases: atlasCount }, null, 2),

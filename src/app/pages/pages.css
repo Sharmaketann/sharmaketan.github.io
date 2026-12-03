@@ -1,67 +1,146 @@
 /*
   /pages — the tunnel.
 
-  Scoped to .pg-* and imported only by this route, so nothing here reaches the
-  rest of the site. The whole surface is black regardless of theme: the scene
-  is lit paper against dark, and a light-mode version of that is just a grey
-  rectangle.
+  Scoped to .pg-* and imported only by this route. The surface is black in both
+  themes: the scene is lit paper against dark, and a light-mode version of that
+  is a grey rectangle.
+
+  Layer order matters here, so it is written down rather than discovered:
+
+    0  canvas        pointer-events: none  — the renderer appends it last, and
+                     without this it sits on top and eats every wheel event
+    1  .pg-scroll    the only interactive surface; Lenis is bound to it
+    2  .pg-vignette  decorative
+    3  .pg-chrome / .pg-hud / .pg-rail
+    4  .pg-ui        reader and list
+    5  .pg-curtain   the opening fade
 */
 
+/* Full screen: the tunnel replaces the page rather than sitting inside it.
+   The site header, ticker and footer are still in the document for anyone who
+   leaves via the back link, they are simply underneath. */
 .pg-root {
-  position: relative;
+  position: fixed;
+  inset: 0;
   width: 100%;
-  /* Fill the viewport below the ticker and header, the same 150px the /desk
-     hero measured, so the tunnel's vanishing point is not pushed off-screen. */
-  height: calc(100svh - 150px);
-  min-height: 420px;
+  height: 100dvh;
   overflow: hidden;
   background: #000;
   color: #e8e4dc;
   color-scheme: dark;
-  touch-action: none;
+  z-index: 60;
 }
-@supports not (height: 100svh) {
-  .pg-root { height: calc(100vh - 150px); }
+@supports not (height: 100dvh) {
+  .pg-root { height: 100vh; }
+}
+
+/* While the tunnel is mounted nothing behind it may scroll. This is what stops
+   a wheel gesture moving the document instead of the camera. Both html and
+   body: locking body alone still leaves the root scrollable, which reserves a
+   scrollbar gutter and the tunnel stops short of the right edge. */
+html.pg-lock,
+body.pg-lock {
+  overflow: hidden;
+  overscroll-behavior: none;
+}
+
+/* Present for assistive tech, invisible on screen. */
+.pg-sr {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  margin: -1px;
+  padding: 0;
+  overflow: hidden;
+  clip: rect(0 0 0 0);
+  clip-path: inset(50%);
+  white-space: nowrap;
+  border: 0;
 }
 
 .pg-root canvas {
   position: absolute;
   inset: 0;
+  z-index: 0;
   display: block;
   width: 100%;
   height: 100%;
+  /* Load bearing. See the layer note above. */
+  pointer-events: none;
 }
 
-/* The scroll track. It sits above the canvas and swallows wheel and touch;
-   Lenis loops within it so the scrollbar never reaches an end. */
 .pg-scroll {
   position: absolute;
   inset: 0;
+  z-index: 1;
   overflow-y: scroll;
   overflow-x: hidden;
+  /* Do not hand a leftover delta to anything behind us. */
+  overscroll-behavior: none;
   scrollbar-width: none;
   -ms-overflow-style: none;
+  -webkit-tap-highlight-color: transparent;
 }
 .pg-scroll::-webkit-scrollbar { display: none; }
 
 .pg-vignette {
   position: absolute;
   inset: 0;
+  z-index: 2;
   pointer-events: none;
   background: radial-gradient(78% 68% at 50% 48%, transparent 38%, rgba(0, 0, 0, 0.86) 100%);
 }
 
-/* ---- heads-up display ---------------------------------------------------- */
+/* ---- chrome -------------------------------------------------------------- */
+
+.pg-chrome {
+  position: absolute;
+  z-index: 3;
+  top: 0;
+  left: 0;
+  right: 0;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: clamp(12px, 2.4vh, 22px) clamp(14px, 3vw, 30px);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+}
+
+.pg-back,
+.pg-toggle {
+  color: #9aa2ad;
+  background: rgba(10, 12, 16, 0.5);
+  border: 1px solid rgba(232, 228, 220, 0.14);
+  border-radius: 999px;
+  padding: 7px 14px;
+  text-decoration: none;
+  cursor: pointer;
+  transition: color 160ms ease, border-color 160ms ease;
+  backdrop-filter: blur(6px);
+}
+.pg-back:hover,
+.pg-toggle:hover,
+.pg-back:focus-visible,
+.pg-toggle:focus-visible {
+  color: #c08a3e;
+  border-color: rgba(192, 138, 62, 0.5);
+}
+
+/* ---- readout ------------------------------------------------------------- */
 
 .pg-hud {
   position: absolute;
+  z-index: 3;
   left: clamp(14px, 3vw, 34px);
   bottom: clamp(16px, 3vh, 32px);
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
   pointer-events: none;
   user-select: none;
 }
-
-.pg-readout { display: flex; flex-direction: column; gap: 2px; }
 
 .pg-label {
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
@@ -75,13 +154,11 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: clamp(22px, 4.4vw, 38px);
   line-height: 1.05;
-  letter-spacing: -0.01em;
   color: #e8e4dc;
   font-variant-numeric: tabular-nums;
 }
 .pg-count .pg-sep { color: #6b7480; margin: 0 0.02em; }
 
-/* A digit turning over catches the light for a moment. */
 .pg-flick { animation: pg-flick 180ms steps(2, end); }
 @keyframes pg-flick {
   0%   { color: #c08a3e; opacity: 0.55; }
@@ -92,17 +169,15 @@
   margin-top: 3px;
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 10px;
-  letter-spacing: 0.05em;
   color: #5d6671;
 }
 
-/* ---- depth rail ---------------------------------------------------------- */
-
 .pg-rail {
   position: absolute;
+  z-index: 3;
   right: 10px;
-  top: 12%;
-  bottom: 12%;
+  top: 14%;
+  bottom: 14%;
   width: 1px;
   background: rgba(232, 228, 220, 0.1);
   pointer-events: none;
@@ -116,11 +191,215 @@
   will-change: transform;
 }
 
+/* ---- reader -------------------------------------------------------------- */
+
+.pg-ui {
+  position: absolute;
+  inset: 0;
+  z-index: 4;
+  pointer-events: none;
+}
+.pg-ui > * { pointer-events: auto; }
+
+.pg-reader {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  opacity: 0;
+}
+.pg-reader[hidden] { display: none; }
+
+.pg-sheet {
+  display: flex;
+  flex-direction: column;
+  max-width: 100%;
+  background: #e8e4dc;
+  color: #2a2824;
+  border-radius: 2px;
+  box-shadow: 0 30px 90px rgba(0, 0, 0, 0.7), 0 0 0 1px rgba(216, 210, 198, 0.5);
+  overflow: hidden;
+}
+
+.pg-sheet-head {
+  padding: clamp(16px, 2.6vh, 26px) clamp(18px, 3vw, 34px) 10px;
+  border-bottom: 1px solid rgba(42, 40, 36, 0.14);
+}
+.pg-sheet-meta {
+  margin: 0 0 6px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.18em;
+  text-transform: uppercase;
+  color: #6d675d;
+}
+.pg-sheet-title {
+  margin: 0;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: clamp(17px, 2.5vw, 25px);
+  line-height: 1.2;
+  font-weight: 600;
+}
+
+/* The prose flows into columns one page wide; turning a page scrolls by one
+   column. The browser decides how many pages there are, which is why the
+   count is right at any size and any zoom. */
+.pg-flow {
+  flex: 1;
+  min-height: 0;
+  padding: clamp(14px, 2.4vh, 24px) clamp(18px, 3vw, 34px);
+  columns: auto 1;
+  column-gap: clamp(18px, 3vw, 34px);
+  overflow: hidden;
+  font-family: Georgia, "Times New Roman", serif;
+  font-size: 1rem;
+  line-height: 1.62;
+  scroll-behavior: auto;
+}
+.pg-flow:focus-visible { outline: 2px solid #9a6b1f; outline-offset: -4px; }
+.pg-flow.is-pdf { columns: auto; padding: 0; }
+
+.pg-b-p { margin: 0 0 0.85em; }
+.pg-b-h {
+  margin: 1.3em 0 0.5em;
+  font-size: 1.02em;
+  font-weight: 700;
+  letter-spacing: -0.005em;
+  break-after: avoid;
+}
+.pg-b-c {
+  margin: 0 0 0.9em;
+  padding: 0.7em 0.85em;
+  background: rgba(42, 40, 36, 0.06);
+  border-left: 2px solid rgba(154, 107, 31, 0.6);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 0.78em;
+  line-height: 1.5;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+}
+.pg-pdf { width: 100%; height: 100%; border: 0; }
+
+.pg-skel {
+  height: 10px;
+  margin: 0 0 14px;
+  border-radius: 2px;
+  background: rgba(42, 40, 36, 0.12);
+  animation: pg-pulse 1.1s ease-in-out infinite;
+}
+@keyframes pg-pulse { 50% { opacity: 0.45; } }
+
+.pg-sheet-foot {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  padding: 10px clamp(14px, 3vw, 28px);
+  border-top: 1px solid rgba(42, 40, 36, 0.14);
+  background: rgba(216, 210, 198, 0.4);
+}
+.pg-foot-nav,
+.pg-foot-acts { display: flex; align-items: center; gap: 7px; }
+
+.pg-btn {
+  min-width: 32px;
+  height: 30px;
+  padding: 0 10px;
+  border: 1px solid rgba(42, 40, 36, 0.22);
+  border-radius: 4px;
+  background: #f1eee7;
+  color: #2a2824;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
+  line-height: 1;
+  cursor: pointer;
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  transition: background 140ms ease, border-color 140ms ease;
+}
+.pg-btn:hover:not(:disabled) { background: #fff; border-color: rgba(154, 107, 31, 0.6); }
+.pg-btn:disabled { opacity: 0.38; cursor: default; }
+.pg-btn:focus-visible { outline: 2px solid #9a6b1f; outline-offset: 2px; }
+.pg-btn-wide { padding: 0 13px; }
+
+.pg-pageno {
+  min-width: 56px;
+  text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #6d675d;
+  font-variant-numeric: tabular-nums;
+}
+
+/* ---- list view ----------------------------------------------------------- */
+
+.pg-list {
+  position: absolute;
+  inset: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  background: rgba(4, 5, 7, 0.94);
+  backdrop-filter: blur(8px);
+  padding: clamp(66px, 11vh, 104px) clamp(16px, 5vw, 48px) clamp(28px, 6vh, 56px);
+}
+.pg-list[hidden] { display: none; }
+
+.pg-list-head { max-width: 760px; margin: 0 auto 18px; }
+.pg-list-label {
+  display: block;
+  margin-bottom: 7px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: #79828f;
+}
+.pg-list-search {
+  width: 100%;
+  padding: 10px 13px;
+  border: 1px solid rgba(232, 228, 220, 0.16);
+  border-radius: 6px;
+  background: rgba(232, 228, 220, 0.05);
+  color: #e8e4dc;
+  font-size: 15px;
+}
+.pg-list-search:focus-visible { outline: 2px solid #c08a3e; outline-offset: 1px; }
+
+.pg-list-items { max-width: 760px; margin: 0 auto; padding: 0; list-style: none; }
+.pg-list-items li { margin: 0; }
+
+.pg-list-item {
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  width: 100%;
+  padding: 13px 4px;
+  border: 0;
+  border-bottom: 1px solid rgba(232, 228, 220, 0.09);
+  background: none;
+  color: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.pg-list-item:hover .pg-list-title { color: #c08a3e; }
+.pg-list-item:focus-visible { outline: 2px solid #c08a3e; outline-offset: -2px; }
+.pg-list-title { font-size: 16px; line-height: 1.35; color: #e8e4dc; transition: color 140ms ease; }
+.pg-list-meta {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11px;
+  color: #79828f;
+}
+.pg-list-empty { max-width: 760px; margin: 22px auto; color: #79828f; font-size: 14px; }
+
 /* ---- curtains ------------------------------------------------------------ */
 
 .pg-curtain {
   position: absolute;
   inset: 0;
+  z-index: 5;
   display: grid;
   place-items: center;
   background: #000;
@@ -128,23 +407,38 @@
   font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
   font-size: 12px;
   letter-spacing: 0.08em;
-  /* The reference fades in from pure black over about 300ms. */
   animation: pg-fade-out 300ms ease 120ms forwards;
   pointer-events: none;
 }
-.pg-curtain-msg {
-  animation: none;
-  background: rgba(0, 0, 0, 0.92);
-  padding: 0 24px;
+@keyframes pg-fade-out { to { opacity: 0; visibility: hidden; } }
+
+.pg-note {
+  position: absolute;
+  z-index: 5;
+  left: 50%;
+  bottom: 18px;
+  transform: translateX(-50%);
+  max-width: min(640px, 92vw);
+  margin: 0;
   text-align: center;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 11.5px;
   line-height: 1.6;
-  pointer-events: auto;
+  color: #79828f;
 }
-@keyframes pg-fade-out {
-  to { opacity: 0; visibility: hidden; }
-}
+
+/* ---- motion -------------------------------------------------------------- */
 
 @media (prefers-reduced-motion: reduce) {
   .pg-curtain { animation: none; opacity: 0; visibility: hidden; }
-  .pg-flick { animation: none; }
+  .pg-flick, .pg-skel { animation: none; }
+  .pg-back, .pg-toggle, .pg-btn, .pg-list-title { transition: none; }
+}
+
+/* ---- phones -------------------------------------------------------------- */
+
+@media (max-width: 640px) {
+  .pg-sheet-foot { justify-content: center; }
+  .pg-rail { display: none; }
+  .pg-chrome { font-size: 11px; }
 }

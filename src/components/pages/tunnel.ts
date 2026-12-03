@@ -56,6 +56,7 @@ const FOG_DENSITY = 0.09;
 
 const VERT = /* glsl */ `
   uniform float uFogDensity;
+  uniform float uSpread;   // pushes every page radially outward during a read
 
   attribute vec4 aAtlas;   // xy = uv offset, zw = uv scale
   attribute float aTint;   // small paper-white variation
@@ -78,7 +79,11 @@ const VERT = /* glsl */ `
     vec3 L = normalize(vec3(-0.35, 0.55, 0.78));
     vLight = 0.58 + 0.52 * abs(dot(n, L));
 
-    vec4 mv = modelViewMatrix * instanceMatrix * vec4(position, 1.0);
+    vec4 world = instanceMatrix * vec4(position, 1.0);
+    // Drift outwards from the tunnel axis. Doing it here costs one uniform
+    // and no CPU work; animating 1,600 base transforms would cost both.
+    world.xy += normalize(vec2(instanceMatrix[3][0], instanceMatrix[3][1]) + vec2(1e-5)) * uSpread;
+    vec4 mv = modelViewMatrix * world;
     float d = length(mv.xyz);
     vFog = 1.0 - exp(-uFogDensity * uFogDensity * d * d);
 
@@ -181,6 +186,7 @@ export class Tunnel {
         uniforms: {
           uAtlas: { value: textures[a] },
           uFogDensity: { value: FOG_DENSITY },
+          uSpread: { value: 0 },
           uFogColor: { value: new THREE.Color(0x000000) },
           uGlobalDim: { value: 1 },
         },
@@ -348,6 +354,42 @@ export class Tunnel {
     );
   }
 
+  /**
+   * Find a page ahead of the camera and point it at a given document.
+   *
+   * Opening a #doc- URL cannot wait for that document to come round in the
+   * rotation, so the nearest page in front of the camera is re-dressed as it.
+   * Returns the instance index, or -1 if nothing suitable is in front.
+   */
+  adoptDocNear(docIndex: number, cameraZ: number): number {
+    const target = this.docs[docIndex];
+    if (!target) return -1;
+
+    let best = -1;
+    let bestGap = Infinity;
+    for (let i = 0; i < this.count; i++) {
+      if (this.homeGroup[i] !== target.atlas) continue;
+      const gap = cameraZ - this.basePos[i * 3 + 2];
+      // Far enough ahead to fly in from, close enough to already be lit.
+      if (gap < 3 || gap > 14) continue;
+      if (gap < bestGap) {
+        bestGap = gap;
+        best = i;
+      }
+    }
+    if (best < 0) return -1;
+
+    this.docOf[best] = docIndex;
+    this.writeAtlas(best);
+    this.groups[this.homeGroup[best]].atlasAttr.needsUpdate = true;
+    return best;
+  }
+
+  /** Index of a document by id, or -1. */
+  indexOfDoc(id: string): number {
+    return this.docs.findIndex((d) => d.id === id);
+  }
+
   /** Hold an instance out of the recycler while it is being read. */
   detach(i: number) {
     this.detached = i;
@@ -359,6 +401,11 @@ export class Tunnel {
   /** 0..1 dim applied to every page except the detached one. */
   setGlobalDim(v: number) {
     for (const g of this.groups) g.material.uniforms.uGlobalDim.value = v;
+  }
+
+  /** World units every page drifts away from the axis. */
+  setSpread(v: number) {
+    for (const g of this.groups) g.material.uniforms.uSpread.value = v;
   }
 
   /** Keep one instance at full brightness while the rest dim. */

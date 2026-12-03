@@ -18,6 +18,16 @@ pnpm install
 pnpm dev
 ```
 
+## /pages
+
+`/pages` is a 3D tunnel of every post and project, built with three.js, GSAP and
+Lenis. It has its own build step and its own notes:
+[src/components/pages/README.md](src/components/pages/README.md).
+
+```bash
+pnpm build:assets
+```
+
 ## Templating Project
 
 If you want to use this project code as your own portfolio , you can go ahead. Please give me credit by mentioning original repo link somewhere in README.

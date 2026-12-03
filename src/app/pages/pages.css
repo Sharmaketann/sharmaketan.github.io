@@ -1,0 +1,150 @@
+/*
+  /pages — the tunnel.
+
+  Scoped to .pg-* and imported only by this route, so nothing here reaches the
+  rest of the site. The whole surface is black regardless of theme: the scene
+  is lit paper against dark, and a light-mode version of that is just a grey
+  rectangle.
+*/
+
+.pg-root {
+  position: relative;
+  width: 100%;
+  /* Fill the viewport below the ticker and header, the same 150px the /desk
+     hero measured, so the tunnel's vanishing point is not pushed off-screen. */
+  height: calc(100svh - 150px);
+  min-height: 420px;
+  overflow: hidden;
+  background: #000;
+  color: #e8e4dc;
+  color-scheme: dark;
+  touch-action: none;
+}
+@supports not (height: 100svh) {
+  .pg-root { height: calc(100vh - 150px); }
+}
+
+.pg-root canvas {
+  position: absolute;
+  inset: 0;
+  display: block;
+  width: 100%;
+  height: 100%;
+}
+
+/* The scroll track. It sits above the canvas and swallows wheel and touch;
+   Lenis loops within it so the scrollbar never reaches an end. */
+.pg-scroll {
+  position: absolute;
+  inset: 0;
+  overflow-y: scroll;
+  overflow-x: hidden;
+  scrollbar-width: none;
+  -ms-overflow-style: none;
+}
+.pg-scroll::-webkit-scrollbar { display: none; }
+
+.pg-vignette {
+  position: absolute;
+  inset: 0;
+  pointer-events: none;
+  background: radial-gradient(78% 68% at 50% 48%, transparent 38%, rgba(0, 0, 0, 0.86) 100%);
+}
+
+/* ---- heads-up display ---------------------------------------------------- */
+
+.pg-hud {
+  position: absolute;
+  left: clamp(14px, 3vw, 34px);
+  bottom: clamp(16px, 3vh, 32px);
+  pointer-events: none;
+  user-select: none;
+}
+
+.pg-readout { display: flex; flex-direction: column; gap: 2px; }
+
+.pg-label {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 9.5px;
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: #79828f;
+}
+
+.pg-count {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: clamp(22px, 4.4vw, 38px);
+  line-height: 1.05;
+  letter-spacing: -0.01em;
+  color: #e8e4dc;
+  font-variant-numeric: tabular-nums;
+}
+.pg-count .pg-sep { color: #6b7480; margin: 0 0.02em; }
+
+/* A digit turning over catches the light for a moment. */
+.pg-flick { animation: pg-flick 180ms steps(2, end); }
+@keyframes pg-flick {
+  0%   { color: #c08a3e; opacity: 0.55; }
+  100% { color: inherit; opacity: 1; }
+}
+
+.pg-sub {
+  margin-top: 3px;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 10px;
+  letter-spacing: 0.05em;
+  color: #5d6671;
+}
+
+/* ---- depth rail ---------------------------------------------------------- */
+
+.pg-rail {
+  position: absolute;
+  right: 10px;
+  top: 12%;
+  bottom: 12%;
+  width: 1px;
+  background: rgba(232, 228, 220, 0.1);
+  pointer-events: none;
+}
+.pg-tick {
+  width: 3px;
+  height: 34px;
+  margin-left: -1px;
+  border-radius: 2px;
+  background: #c08a3e;
+  will-change: transform;
+}
+
+/* ---- curtains ------------------------------------------------------------ */
+
+.pg-curtain {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-items: center;
+  background: #000;
+  color: #79828f;
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  font-size: 12px;
+  letter-spacing: 0.08em;
+  /* The reference fades in from pure black over about 300ms. */
+  animation: pg-fade-out 300ms ease 120ms forwards;
+  pointer-events: none;
+}
+.pg-curtain-msg {
+  animation: none;
+  background: rgba(0, 0, 0, 0.92);
+  padding: 0 24px;
+  text-align: center;
+  line-height: 1.6;
+  pointer-events: auto;
+}
+@keyframes pg-fade-out {
+  to { opacity: 0; visibility: hidden; }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pg-curtain { animation: none; opacity: 0; visibility: hidden; }
+  .pg-flick { animation: none; }
+}

@@ -9,10 +9,16 @@
  * counter implying otherwise would be a lie told in monospace.
  */
 
+import { Z_STEP } from "./tunnel";
+
 const FORMAT = new Intl.NumberFormat("en-IN");
 
-/** Page instances passed per world unit of depth. One page every 0.18 units. */
-const PER_UNIT = 1 / 0.18;
+/**
+ * Page instances passed per world unit of depth, taken from the helix itself.
+ * This used to be written out as 1 / 0.18, which quietly became a lie the
+ * moment the tunnel's spacing changed.
+ */
+const PER_UNIT = 1 / Z_STEP;
 
 export class Counter {
   private el: HTMLElement;

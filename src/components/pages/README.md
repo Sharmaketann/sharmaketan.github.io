@@ -26,6 +26,12 @@ Two rules in here are load-bearing and easy to undo by accident:
 - **The close is the open reversed.** Nothing about closing is written twice,
   so the two directions cannot drift. `busy` blocks a second *open*; it must
   never block a close, or Escape pressed mid-flight is silently dropped.
+- **`InstancedMesh.boundingSphere` is set by hand, and must stay that way.**
+  three.js computes it once on the first raycast and never invalidates it.
+  These instances move every frame and recycle down the shaft, so the cached
+  snapshot goes stale and clicking stops working as soon as the camera leaves
+  wherever the pages happened to be. Frustum culling is already off, so the
+  sphere is deliberately enormous and the per-instance test does the work.
 
 ## Adding a document
 
@@ -90,7 +96,7 @@ step that catches that yet.
 Measured on a production build at 1280×800:
 
 - One draw call for 1,600 instances
-- 120 fps idle and while scrolling, worst frame 9.7 ms
+- 120 fps idle and while scrolling, worst frame 11 ms
 - Shared JS unchanged at 87.5 kB; `/pages` adds 195 kB on its own route only
 - Returning from a document lands within 0.05 units of the depth you left
 
@@ -101,6 +107,9 @@ which is `dynamic(..., { ssr: false })`. Nothing here reaches the shared bundle.
 
 - `prefers-reduced-motion: reduce` → no intro drift, no camera flight; opening
   is a 150 ms crossfade. Every document stays reachable through the list.
+- Arrow keys and Page Up / Page Down fly the camera; Home returns to the start.
+  They are inert while the list or the reader is open, and never fire while a
+  text field has focus.
 - No WebGL, or a scene that fails to start → the list view, with the same
   reader and the same `#doc-…` URLs.
 - The canvas is `aria-hidden`. A tunnel of paper has nothing useful to say to

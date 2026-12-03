@@ -471,6 +471,29 @@ export default function TunnelClient() {
     };
     listBtnRef.current?.addEventListener("click", onListToggle);
 
+    // ---- keyboard flight ----------------------------------------------------
+    // Without this the tunnel is mouse-only: a keyboard user can reach every
+    // document through the list, but cannot move the camera at all. The keys
+    // write to the same depth target the wheel does, so the easing is shared.
+    const PAGE_KEYS = new Set(["PageDown", "PageUp", "ArrowDown", "ArrowUp", " ", "Home"]);
+    const onKeyFly = (e: KeyboardEvent) => {
+      if (!scroll || openInstance >= 0 || list.visible) return;
+      if (e.metaKey || e.ctrlKey || e.altKey) return;
+      // Never steal a key from something the user is typing into.
+      const el = document.activeElement;
+      if (el instanceof HTMLInputElement || el instanceof HTMLTextAreaElement) return;
+      if (!PAGE_KEYS.has(e.key)) return;
+      e.preventDefault();
+      if (e.key === "Home") {
+        scroll.setDepth(0);
+        return;
+      }
+      const far = e.key === "PageDown" || e.key === "PageUp" || e.key === " ";
+      const back = e.key === "ArrowUp" || e.key === "PageUp";
+      scroll.nudge((far ? 6 : 2) * (back ? -1 : 1));
+    };
+    window.addEventListener("keydown", onKeyFly);
+
     function cleanup() {
       disposed = true;
       cancelAnimationFrame(raf);
@@ -482,6 +505,7 @@ export default function TunnelClient() {
       scrollNode.removeEventListener("pointerdown", onDown);
       scrollNode.removeEventListener("pointerup", onUp);
       listBtnRef.current?.removeEventListener("click", onListToggle);
+      window.removeEventListener("keydown", onKeyFly);
       renderer?.domElement.removeEventListener("webglcontextlost", onContextLost);
       delete (window as unknown as Record<string, unknown>).__pgState;
       timeline?.kill();
@@ -503,7 +527,8 @@ export default function TunnelClient() {
       <p className="pg-sr">
         An archive of {docCount || "all"} documents, shown as a 3D tunnel of pages. The tunnel
         itself is decorative. Use the List view button to reach every document as a searchable
-        list, with the same reader and the same links.
+        list, with the same reader and the same links. Arrow keys and Page Up and Page Down move
+        through the tunnel; Home returns to the start.
       </p>
 
       {/* The only pointer-event surface: wheel, touch, hover and click. */}

@@ -40,11 +40,22 @@ export interface TunnelOptions {
 const PAGE_W = 1;
 const PAGE_H = 1.289;
 
-/** Helix constants, straight from the brief. */
-const ANGLE_STEP = 0.42;
-const Z_STEP = 0.18;
-const R_MIN = 2.2;
-const R_MAX = 3.4;
+/**
+ * Helix constants.
+ *
+ * ANGLE_STEP is the golden angle. Any step that divides nearly evenly into a
+ * full turn stacks pages into radial spokes: 0.42 gave 2pi/0.42 = 14.96, so
+ * every fifteenth page landed within a degree of the one before it and the
+ * tunnel wore a visible rosette. The golden angle never repeats.
+ *
+ * Z_STEP is what decides whether this reads as a corridor or as paper
+ * scattered in a void. Spread the same page count over twice the depth and
+ * you halve the density; this is deliberately tight.
+ */
+const ANGLE_STEP = 2.39996;
+export const Z_STEP = 0.09;
+const R_MIN = 2.0;
+const R_MAX = 3.9;
 const TILT = THREE.MathUtils.degToRad(25);
 const ROLL = THREE.MathUtils.degToRad(35);
 
@@ -194,6 +205,15 @@ export class Tunnel {
       const mesh = new THREE.InstancedMesh(geo, material, Math.max(1, n));
       mesh.frustumCulled = false;
       mesh.count = n;
+      // Raycasting tests this sphere before it tests any instance. three.js
+      // computes it once, on the first raycast, and never invalidates it —
+      // but every instance here moves each frame and is recycled down the
+      // shaft, so that one snapshot goes stale immediately and picking dies
+      // as soon as the camera leaves wherever the pages happened to be.
+      // Frustum culling is already off, so real bounds buy us nothing: make
+      // the sphere large enough that the early-out never rejects, and let
+      // the per-instance test decide.
+      mesh.boundingSphere = new THREE.Sphere(new THREE.Vector3(), 1e8);
 
       const atlasAttr = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n) * 4), 4);
       const tintAttr = new THREE.InstancedBufferAttribute(new Float32Array(Math.max(1, n)), 1);

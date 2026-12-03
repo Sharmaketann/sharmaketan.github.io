@@ -58,6 +58,18 @@ export class ScrollDepth {
     });
   }
 
+  /**
+   * Move the camera by hand, in world units.
+   *
+   * This is the keyboard's way in. It goes to the same target the wheel
+   * writes to, so a key press and a scroll are indistinguishable downstream
+   * and the eased catch-up applies to both.
+   */
+  nudge(units: number) {
+    if (this.frozen) return;
+    this.target += units;
+  }
+
   /** A gentle self-propelled push on load, so the tunnel is moving on arrival. */
   introDrift(units: number) {
     this.drift = units;

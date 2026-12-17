@@ -209,14 +209,14 @@ export default function RootLayout({
             </main>
           ) : (
             <>
-              <SiteBackdrop />
+              <div data-trading-chrome><SiteBackdrop /></div>
               {/* lg:px-6 is load bearing. Up to md the gutter comes from
                   mx-4, and past ~1040px from max-w-7xl leaving auto margins —
                   but at exactly lg, mx-auto cancels mx-4 and nothing replaces
                   it, so the text ran edge to edge. 1024 CSS px is where a 1280
                   laptop at 125% scaling lands. */}
               <main className="relative z-10 max-w-7xl mx-4 px-2 md:px-0 lg:mx-auto lg:px-6 flex flex-col justify-between min-h-screen">
-                <div className="relative left-1/2 -translate-x-1/2 w-screen">
+                <div data-trading-chrome className="relative left-1/2 -translate-x-1/2 w-screen">
                   <TickerTape />
                 </div>
                 <Header />

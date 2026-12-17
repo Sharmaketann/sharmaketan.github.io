@@ -21,6 +21,19 @@ export function Header() {
   const rawPath   = usePathname() ?? "/";
   const pathname  = rawPath.startsWith("/blog/") ? "/blog" : rawPath;
 
+  if (rawPath === "/insurance") {
+    return (
+      <header className="policy-nav">
+        <Link href="/insurance">Policy Desk <span aria-hidden="true">/</span> Sharma Ketan</Link>
+        <nav aria-label="Insurance portfolio" className="policy-nav-list">
+          <a href="#case-study">Case study</a>
+          <a href="#quote-demo">Quote demo</a>
+          <Link href="/contact">Contact</Link>
+        </nav>
+      </header>
+    );
+  }
+
   // z-30 keeps the nav and session clock above the hanging pass, which is a
   // fixed overlay at z-20. Chrome stays legible; the strap passes behind it.
   return (

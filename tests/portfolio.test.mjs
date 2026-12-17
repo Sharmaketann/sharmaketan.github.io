@@ -1,7 +1,7 @@
 import assert from "node:assert/strict";
 import { test } from "node:test";
 import { quotePrices } from "../src/lib/quote-prices.ts";
-import { heldLabel, tearsheet } from "../src/data/career.ts";
+import { buildCareerCurve, heldLabel, tearsheet } from "../src/data/career.ts";
 
 test("quote change and percent use the same displayed prices", () => {
   assert.deepEqual(quotePrices(63579.75, 64391.6), {
@@ -25,3 +25,20 @@ test("career snapshot does not omit the ongoing role from the displayed total", 
   assert.equal(tearsheet(new Date(2027, 0, 17)).totalMonths, 57);
 });
 
+
+test("career curve extends past October and rolls into new months without new role data", () => {
+  const december = buildCareerCurve(new Date("2026-12-31T23:59:59Z"));
+  const january = buildCareerCurve(new Date("2027-01-01T00:00:00Z"));
+  const april = buildCareerCurve(new Date("2027-04-10T14:00:00Z"));
+  assert.equal(december[0].label, "Jul 2021");
+  assert.equal(december.at(-1).label, "Dec 2026");
+  assert.equal(january.at(-1).label, "Jan 2027");
+  assert.equal(january.length, december.length + 1);
+  assert.equal(april.at(-1).label, "Apr 2027");
+  assert.equal(april.at(-1).position.symbol, "WIZZER");
+  assert.equal(april.filter((point) => point.roleStarts).length, 4);
+  const beforeBreak = december.find((point) => point.label === "Oct 2021");
+  const duringBreak = december.find((point) => point.label === "Jun 2022");
+  assert.equal(duringBreak.position, undefined);
+  assert.equal(duringBreak.value, beforeBreak.value);
+});

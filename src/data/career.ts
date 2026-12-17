@@ -149,3 +149,22 @@ export function tearsheet(now: Date | null) {
     sectors: new Set(POSITIONS.map((p) => p.sector)).size,
   };
 }
+
+/** Plot one illustrative point per calendar month; role dates stay in POSITIONS. */
+export function buildCareerCurve(now: Date | null) {
+  const start = Math.min(...POSITIONS.map((p) => asIndex(p.start)));
+  const end = now ? Math.max(start, asIndex([now.getUTCFullYear(), now.getUTCMonth()])) : start;
+  const slopes: Record<string, number> = { USHYAKU: 0.7, SAPIO: 1.1, INSEFF: 1.7, WIZZER: 2.3 };
+  let value = 4;
+  return Array.from({ length: end - start + 1 }, (_, i) => {
+    const index = start + i;
+    const position = POSITIONS.find((p) => asIndex(p.start) <= index && (p.end === null || index <= asIndex(p.end)));
+    if (position) value += slopes[position.symbol] ?? 1.7;
+    return {
+      label: label([Math.floor(index / 12), index % 12]),
+      value,
+      position,
+      roleStarts: position !== undefined && index === asIndex(position.start),
+    };
+  });
+}

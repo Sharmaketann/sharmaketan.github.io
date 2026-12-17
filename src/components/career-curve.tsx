@@ -1,118 +1,99 @@
 "use client";
 
-import { useMemo, useState } from "react";
+import { useMemo, useState, type KeyboardEvent, type PointerEvent } from "react";
+import { useCareerDate } from "./career-clock";
+import { buildCareerCurve } from "@/data/career";
 import { THEME } from "@/data/theme";
-
-/**
- * The career plotted the way the job plots a strategy: as an equity curve.
- *
- * Each role contributes a different monthly slope, and the Oct 2021 - Aug 2022
- * break between the internship and Sapio is drawn flat rather than hidden. A
- * curve that only ever goes up is the tell of a fabricated backtest, and the
- * flat leg is the honest shape.
- *
- * The series is generated deterministically (no Math.random, no Date.now in
- * render) so the server and client produce identical SVG and hydration is
- * clean. Only the hover state lives in the browser.
- */
-
-interface Leg {
-  /** Months since the series start. */
-  from: number;
-  to: number;
-  slopePerMonth: number;
-  label: string;
-  org: string;
-}
-
-const START = { year: 2021, month: 6 }; // Jul 2021, zero-indexed month
-const MONTHS = 64; // Jul 2021 -> Oct 2026
-
-const monthIndex = (year: number, month: number) =>
-  (year - START.year) * 12 + (month - START.month);
-
-const LEGS: Leg[] = [
-  { from: monthIndex(2021, 6),  to: monthIndex(2021, 9),  slopePerMonth: 0.7, label: ".NET Intern",        org: "Ushyaku" },
-  { from: monthIndex(2021, 9),  to: monthIndex(2022, 8),  slopePerMonth: 0.0, label: "Between roles",      org: "" },
-  { from: monthIndex(2022, 8),  to: monthIndex(2023, 9),  slopePerMonth: 1.1, label: "Full Stack Dev",     org: "Sapio Analytics" },
-  { from: monthIndex(2023, 10), to: monthIndex(2025, 11), slopePerMonth: 1.7, label: "Full Stack Lead",    org: "Insure Efficient" },
-  { from: monthIndex(2026, 0),  to: MONTHS - 1,           slopePerMonth: 2.3, label: "Senior Backend Dev", org: "Wizzer AdvisorTech" },
-];
-
-const MONTH_NAMES = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
-
-function labelFor(i: number) {
-  const m = (START.month + i) % 12;
-  const y = START.year + Math.floor((START.month + i) / 12);
-  return `${MONTH_NAMES[m]} ${y}`;
-}
-
-function legAt(i: number): Leg | null {
-  return LEGS.find((l) => i >= l.from && i <= l.to) ?? null;
-}
-
-/** Deterministic wobble — a straight line reads as fake, but randomness breaks SSR. */
-const wobble = (i: number) => Math.sin(i * 1.7) * 0.5 + Math.sin(i * 0.6) * 0.32;
-
-function buildSeries() {
-  const pts: number[] = [];
-  let v = 4;
-  for (let i = 0; i < MONTHS; i++) {
-    const leg = legAt(i);
-    v += leg ? leg.slopePerMonth : 0;
-    pts.push(Math.max(0, v + wobble(i)));
-  }
-  return pts;
-}
 
 const W = 760;
 const H = 150;
 const PAD_T = 12;
 const PAD_B = 16;
+const PAD_X = 7;
 
 export function CareerCurve() {
-  const [hover, setHover] = useState<number | null>(null);
-
-  const { line, area, points, max, markers } = useMemo(() => {
-    const series = buildSeries();
-    const max = Math.max(...series);
-    const x = (i: number) => (i / (MONTHS - 1)) * W;
+  const asOf = useCareerDate();
+  const [selected, setSelected] = useState<number | null>(null);
+  const { line, area, points, markers } = useMemo(() => {
+    const series = buildCareerCurve(asOf);
+    const max = series[series.length - 1].value || 1;
+    const x = (i: number) => PAD_X + (i / Math.max(1, series.length - 1)) * (W - 2 * PAD_X);
     const y = (v: number) => PAD_T + (1 - v / max) * (H - PAD_T - PAD_B);
 
-    const points = series.map((v, i) => ({ x: x(i), y: y(v), v, i }));
+    const points = series.map((p, i) => ({ ...p, x: x(i), y: y(p.value) }));
     const line = points.map((p, i) => `${i === 0 ? "M" : "L"}${p.x.toFixed(1)},${p.y.toFixed(1)}`).join(" ");
-    const area = `${line} L${W},${H - PAD_B} L0,${H - PAD_B} Z`;
+    const area = `${line} L${points[points.length - 1].x},${H - PAD_B} L${PAD_X},${H - PAD_B} Z`;
+    return { line, area, points, markers: points.filter((p) => p.roleStarts) };
+  }, [asOf]);
 
-    const markers = LEGS.filter((l) => l.org).map((l) => ({
-      leg: l,
-      x: x(l.from),
-      y: y(series[l.from]),
-    }));
+  const last = points.length - 1;
+  const end = points[last];
+  const activeIndex = Math.min(selected ?? last, last);
+  const active = selected === null ? null : points[activeIndex];
+  const describe = (point: (typeof points)[number]) => point.position
+    ? `${point.label} · ${point.position.role} · ${point.position.org}`
+    : `${point.label} · Between roles`;
 
-    return { line, area, points, max, markers };
-  }, []);
+  function scrub(e: PointerEvent<SVGSVGElement>) {
+    const rect = e.currentTarget.getBoundingClientRect();
+    if (!rect.width) return;
+    const x = ((e.clientX - rect.left) / rect.width) * W;
+    const index = Math.round(((x - PAD_X) / (W - 2 * PAD_X)) * last);
+    setSelected(Math.max(0, Math.min(last, index)));
+  }
 
-  const active = hover !== null ? points[hover] : null;
-  const activeLeg = hover !== null ? legAt(hover) : null;
+  function onKeyDown(e: KeyboardEvent<SVGSVGElement>) {
+    switch (e.key) {
+      case "ArrowLeft":
+      case "ArrowDown":
+        setSelected(Math.max(0, activeIndex - 1));
+        break;
+      case "ArrowRight":
+      case "ArrowUp":
+        setSelected(Math.min(last, activeIndex + 1));
+        break;
+      case "Home":
+        setSelected(0);
+        break;
+      case "End":
+        setSelected(last);
+        break;
+      default:
+        return;
+    }
+    e.preventDefault();
+  }
 
   return (
     <figure className="m-0 w-full">
       <figcaption className="sr-only">
-        Career progression from July 2021 to October 2026, drawn as an equity curve.
+        Illustrative career timeline from {points[0].label} to {end.label}.
       </figcaption>
 
       <div className="relative w-full">
         <svg
           viewBox={`0 0 ${W} ${H}`}
-          className="w-full h-[120px] md:h-[150px] overflow-visible"
+          className="w-full h-[120px] md:h-[150px] overflow-visible cursor-crosshair rounded-sm focus-visible:outline focus-visible:outline-2"
+          style={{ touchAction: "pan-y" }}
           preserveAspectRatio="none"
-          role="img"
-          onMouseLeave={() => setHover(null)}
-          onMouseMove={(e) => {
-            const r = e.currentTarget.getBoundingClientRect();
-            const ratio = (e.clientX - r.left) / r.width;
-            setHover(Math.max(0, Math.min(MONTHS - 1, Math.round(ratio * (MONTHS - 1)))));
+          role="slider"
+          tabIndex={0}
+          aria-label="Explore career timeline by month"
+          aria-valuemin={0}
+          aria-valuemax={last}
+          aria-valuenow={activeIndex}
+          aria-valuetext={describe(points[activeIndex])}
+          onKeyDown={onKeyDown}
+          onBlur={() => setSelected(null)}
+          onPointerDown={(e) => {
+            if (e.pointerType !== "mouse") e.currentTarget.setPointerCapture(e.pointerId);
+            scrub(e);
           }}
+          onPointerMove={(e) => {
+            if (e.pointerType === "mouse" || e.currentTarget.hasPointerCapture(e.pointerId)) scrub(e);
+          }}
+          onPointerLeave={(e) => { if (e.pointerType === "mouse") setSelected(null); }}
+          onPointerCancel={() => setSelected(null)}
         >
           <defs>
             <linearGradient id="cc-fill" x1="0" y1="0" x2="0" y2="1">
@@ -150,7 +131,7 @@ export function CareerCurve() {
 
           {/* Role entries */}
           {markers.map((m) => (
-            <g key={m.leg.org}>
+            <g key={m.position!.symbol}>
               <line
                 x1={m.x} x2={m.x} y1={PAD_T} y2={H - PAD_B}
                 stroke={THEME.grid} strokeWidth="1" vectorEffect="non-scaling-stroke"
@@ -160,7 +141,7 @@ export function CareerCurve() {
           ))}
 
           {/* Live end point */}
-          <circle cx={points[points.length - 1].x} cy={points[points.length - 1].y} r="4" fill={THEME.up}>
+          <circle cx={end.x} cy={end.y} r="4" fill={THEME.up}>
             <animate attributeName="r" values="4;6.5;4" dur="2.4s" repeatCount="indefinite" />
             <animate attributeName="opacity" values="1;.45;1" dur="2.4s" repeatCount="indefinite" />
           </circle>
@@ -177,16 +158,12 @@ export function CareerCurve() {
         </svg>
 
         {/* Readout sits outside the SVG so text never scales with preserveAspectRatio="none" */}
-        <div className="mt-1.5 flex items-center justify-between gap-3 font-mono text-[9.5px] text-gray-400 dark:text-gray-500">
-          <span>{labelFor(0)}</span>
-          <span className="truncate text-center" style={{ color: activeLeg?.org ? THEME.accent : undefined }}>
-            {activeLeg
-              ? activeLeg.org
-                ? `${labelFor(hover!)} · ${activeLeg.label} · ${activeLeg.org}`
-                : `${labelFor(hover!)} · ${activeLeg.label}`
-              : "hover to scrub the curve"}
+        <div className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 font-mono text-[10px] text-gray-500 dark:text-gray-400">
+          <span className="whitespace-nowrap">{points[0].label}</span>
+          <span className="min-w-0 break-words text-center" style={{ color: active?.position ? THEME.accent : undefined }}>
+            {active ? describe(active) : "Hover, tap or use arrow keys"}
           </span>
-          <span>{labelFor(MONTHS - 1)}</span>
+          <span className="whitespace-nowrap">{end.label}</span>
         </div>
       </div>
     </figure>

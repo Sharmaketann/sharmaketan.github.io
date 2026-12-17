@@ -1,6 +1,8 @@
 "use client";
 
 import dynamic from "next/dynamic";
+import Image from "next/image";
+import { useCallback, useState } from "react";
 
 /**
  * Wrapper for the WebGL badge.
@@ -42,6 +44,8 @@ const Lanyard3D = dynamic(() => import("./lanyard-3d"), {
 });
 
 export function LanyardPass() {
+  const [unavailable, setUnavailable] = useState(false);
+  const showFallback = useCallback(() => setUnavailable(true), []);
   return (
     <div
       className="
@@ -52,10 +56,18 @@ export function LanyardPass() {
       "
     >
       <div className="flex-1 min-h-0">
-        <Lanyard3D />
+        {unavailable ? (
+          <div aria-hidden="true" className="flex h-full items-center justify-center">
+            <div className="w-52 rotate-3 rounded-2xl border border-[#c08a3e]/40 bg-[#f7f1e7] p-5 text-center text-[#18130c] shadow-xl">
+              <Image src="/_static/me1.jpg" alt="" width={116} height={116} className="mx-auto h-28 w-28 rounded-full object-cover" />
+              <p className="mt-4 font-semibold">Sharma Ketan</p>
+              <p className="mt-1 text-xs">Senior Backend Developer</p>
+            </div>
+          </div>
+        ) : <Lanyard3D onUnavailable={showFallback} />}
       </div>
       <p className="shrink-0 pt-1 lg:pb-6 text-center font-mono text-[8.5px] text-gray-400 dark:text-gray-600 pointer-events-none">
-        drag it &middot; click to turn it over
+        {unavailable ? "Static trading pass" : <>drag it &middot; click to turn it over</>}
       </p>
     </div>
   );

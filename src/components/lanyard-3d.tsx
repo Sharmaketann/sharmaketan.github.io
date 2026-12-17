@@ -438,7 +438,7 @@ interface Particle {
 
 interface Link { a: number; b: number; rest: number; k: number }
 
-export default function Lanyard3D() {
+export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void }) {
   const mount = useRef<HTMLDivElement>(null);
 
   useEffect(() => {
@@ -453,7 +453,14 @@ export default function Lanyard3D() {
     const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
     camera.position.set(0, 0, 11);
 
-    const renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    let renderer: THREE.WebGLRenderer;
+    try {
+      renderer = new THREE.WebGLRenderer({ antialias: true, alpha: true });
+    } catch {
+      // The badge is decorative. Disabled WebGL must never take down the homepage.
+      onUnavailable();
+      return;
+    }
     renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
@@ -1316,7 +1323,7 @@ export default function Lanyard3D() {
       renderer.dispose();
       el.removeChild(renderer.domElement);
     };
-  }, []);
+  }, [onUnavailable]);
 
   return <div ref={mount} className="w-full h-full" aria-hidden />;
 }

@@ -1,6 +1,7 @@
 import { generatePageMetadata } from "../seo";
 import { ProjectCard } from "../../components/project-card";
 import React from "react";
+import Link from "next/link";
 import { WEB_APPS, WORK } from "@/data/projects";
 import { POSITIONS, label } from "@/data/career";
 import { THEME } from "@/data/theme";
@@ -51,9 +52,8 @@ export default function Projects() {
             Projects
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 max-w-[58ch] leading-relaxed">
-            The platforms I&apos;ve been paid to build. These are private
-            codebases, so there is nothing to link to but the product — what
-            follows is what each system does and what it runs on.
+            Two systems I helped build, plus live demos you can try yourself.
+            The diagrams show the workflows without exposing employer code or data.
           </p>
         </div>
 
@@ -118,6 +118,18 @@ export default function Projects() {
                   ))}
                 </ul>
 
+                <figure className="mb-5 max-w-2xl rounded-lg border border-gray-200 px-4 py-3 dark:border-zinc-800">
+                  <figcaption className="mb-2 font-mono text-xs text-gray-600 dark:text-gray-400">{w.flowLabel}</figcaption>
+                  <ol className="flex flex-wrap items-center gap-2 text-xs text-gray-700 dark:text-gray-200">
+                    {w.flow.map((step, index) => (
+                      <li key={step} className="flex items-center gap-2">
+                        {index > 0 && <span aria-hidden="true" style={{ color: THEME.accent }}>→</span>}
+                        <span className="rounded border border-gray-100 px-2 py-1 dark:border-zinc-800">{step}</span>
+                      </li>
+                    ))}
+                  </ol>
+                </figure>
+
                 <div className="flex flex-wrap gap-1.5">
                   {w.stack.map((t) => (
                     <span
@@ -131,6 +143,20 @@ export default function Projects() {
               </article>
             );
           })}
+        </div>
+      </section>
+
+      <section className="mt-12 border-t border-gray-200 pt-6 dark:border-zinc-800" aria-labelledby="live-demos">
+        <h2 id="live-demos" className="mb-3 text-xl font-semibold text-gray-900 dark:text-gray-100">Live demos</h2>
+        <div className="grid gap-3 sm:grid-cols-2">
+          <Link href="/backtest" className="rounded-lg border border-gray-200 p-4 hover:border-[#c08a3e] dark:border-zinc-800">
+            <span className="font-semibold text-gray-900 dark:text-gray-100">Backtest playground →</span>
+            <span className="mt-1 block text-sm text-gray-600 dark:text-gray-400">Compare a moving-average rule with buy-and-hold.</span>
+          </Link>
+          <Link href="/api-docs" className="rounded-lg border border-gray-200 p-4 hover:border-[#c08a3e] dark:border-zinc-800">
+            <span className="font-semibold text-gray-900 dark:text-gray-100">Market API →</span>
+            <span className="mt-1 block text-sm text-gray-600 dark:text-gray-400">Try the delayed quote and market-session endpoints.</span>
+          </Link>
         </div>
       </section>
 

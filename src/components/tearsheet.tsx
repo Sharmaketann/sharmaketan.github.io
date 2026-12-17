@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCareerDate } from "@/components/career-clock";
 import { THEME } from "@/data/theme";
 import { label, heldLabel, tearsheet } from "@/data/career";
 
@@ -10,27 +10,22 @@ import { label, heldLabel, tearsheet } from "@/data/career";
  * It replaced "200+ APIs integrated / 13+ insurers connected", which are
  * activity metrics — the equivalent of quoting how many trades you placed.
  *
- * The drawdown row is the point. Every number here is derived from the same
- * career data the blotter uses, including the ten months with no position,
- * and showing that beside the good numbers is what makes the good numbers
- * worth reading.
+ * Every duration comes from the same career data as the Journey page.
  */
 export function Tearsheet() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
+  const now = useCareerDate();
 
   const s = tearsheet(now);
 
   const rows: { k: string; v: string; tone?: "up" | "down" }[] = [
     { k: "Since", v: label(s.inception) },
-    { k: "Time in market", v: heldLabel(s.totalMonths) },
+    { k: "Experience", v: heldLabel(s.totalMonths) },
     {
       k: "Current position",
       v: s.open ? `${s.open.symbol} · ${heldLabel(s.openMonths)}` : "—",
       tone: "up",
     },
-    { k: "Largest holding", v: `${s.longest.symbol} · ${heldLabel(s.longestMonths)}` },
-    { k: "Max drawdown", v: `${s.flatMonths} mo flat`, tone: "down" },
+    { k: "Longest role", v: `${s.longest.symbol} · ${heldLabel(s.longestMonths)}` },
     { k: "Sectors", v: String(s.sectors) },
   ];
 

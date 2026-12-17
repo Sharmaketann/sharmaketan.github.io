@@ -60,6 +60,12 @@ export default function ApiDocs() {
       {/* Try it, against the deployed endpoint */}
       <LiveEndpoint />
 
+      <div className="mb-8">
+        <h2 className="mb-2 text-sm font-semibold text-gray-900 dark:text-gray-100">Reading the quote response</h2>
+        <p className="mb-2 text-sm text-gray-600 dark:text-gray-400">Quotes are delayed. In this example, the upstream refresh failed and the API served an older cached response.</p>
+        <pre className="overflow-x-auto rounded-lg border border-gray-200 p-3 text-xs text-gray-700 dark:border-zinc-800 dark:text-gray-300">{`{ "meta": { "cached": true, "stale": true, "ageSeconds": 95, "ttlSeconds": 60 } }`}</pre>
+      </div>
+
       {/* Endpoints */}
       <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] mb-3 mt-10" style={{ color: THEME.accent }}>
         Endpoints

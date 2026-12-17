@@ -1,7 +1,8 @@
 "use client";
 
 import { AnimatePresence, motion } from "framer-motion";
-import React, { useEffect, useState } from "react";
+import React, { useState } from "react";
+import { useCareerDate } from "@/components/career-clock";
 import { THEME } from "@/data/theme";
 import {
   POSITIONS,
@@ -155,8 +156,7 @@ function Row({ p, now, index }: { p: Position; now: Date | null; index: number }
 }
 
 export default function BookJourney() {
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
+  const now = useCareerDate();
 
   const sheet = tearsheet(now);
   const totalMonths = sheet.totalMonths;
@@ -191,7 +191,7 @@ export default function BookJourney() {
             <polyline points="7 10 12 15 17 10" />
             <line x1="12" y1="15" x2="12" y2="3" />
           </svg>
-          Download the one-pager
+          Download résumé
         </a>
       </div>
 
@@ -199,7 +199,7 @@ export default function BookJourney() {
       <div className="grid grid-cols-2 md:grid-cols-4 gap-px mb-8 rounded-lg overflow-hidden border border-gray-100 dark:border-zinc-800 bg-gray-100 dark:bg-zinc-800">
         {[
           ["Positions", String(POSITIONS.length)],
-          ["Time in market", heldLabel(totalMonths)],
+          ["Experience", heldLabel(totalMonths)],
           ["Longest hold", longest ? `${longest.symbol} · ${heldLabel(heldMonths(longest.start, longest.end, now))}` : "—"],
           ["Sectors", String(new Set(POSITIONS.map((p) => p.sector)).size)],
         ].map(([k, v]) => (
@@ -236,7 +236,7 @@ export default function BookJourney() {
         transition={{ delay: 0.3 }}
         className="mt-3 flex items-center gap-3 px-2 py-2.5 rounded-md border border-dashed border-gray-200 dark:border-zinc-800"
       >
-        <span className="font-mono text-[11px] text-gray-400 dark:text-gray-600">FLAT</span>
+        <span className="font-mono text-[11px] text-gray-400 dark:text-gray-600">CAREER BREAK</span>
         <span className="font-mono text-[10.5px] tabular-nums text-gray-400 dark:text-gray-600">
           {label(FLAT.start)} → {label(FLAT.end)}
         </span>

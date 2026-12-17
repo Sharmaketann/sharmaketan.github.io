@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState } from "react";
+import { useCareerDate } from "@/components/career-clock";
 import Link from "next/link";
 import { label, heldLabel, tearsheet } from "@/data/career";
 import { PORTFOLIO_CONFIG } from "@/data/portfolio.config";
@@ -31,17 +31,13 @@ const INK = "#0b0e12";
 const BRASS = "#c08a3e";
 
 export function DeskHero() {
-  // Read the clock after mount. Anything date-dependent rendered on the
-  // server disagrees with the client and fails hydration — which on this site
-  // has already cost one feature its animation loop.
-  const [now, setNow] = useState<Date | null>(null);
-  useEffect(() => setNow(new Date()), []);
+  const now = useCareerDate();
 
   const s = tearsheet(now);
 
   const figures: { k: string; v: string; tone?: "up" }[] = [
     { k: "Since", v: label(s.inception) },
-    { k: "Time in market", v: heldLabel(s.totalMonths) },
+    { k: "Experience", v: heldLabel(s.totalMonths) },
     {
       k: "Current position",
       v: s.open ? `${s.open.symbol} · ${heldLabel(s.openMonths)}` : "—",

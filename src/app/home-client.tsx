@@ -4,11 +4,10 @@ import { SOCIALS } from "../data/socials";
 import { SocialLink } from "@/components/social-link";
 import { allBlogs } from "contentlayer/generated";
 import { BlogCard } from "@/components/blog-card";
-import React, { useState } from "react";
+import React from "react";
 import { PORTFOLIO_CONFIG } from "@/data/portfolio.config";
 import Link from "next/link";
 import { motion } from "framer-motion";
-import { ResumeModal } from "@/components/resume-modal";
 import { CareerCurve } from "@/components/career-curve";
 import { MarketStatusPill } from "@/components/market-status";
 import { Tearsheet } from "@/components/tearsheet";
@@ -28,7 +27,7 @@ const fadeUp = (delay = 0) => ({
 
 const FOCUS = [
   "Real-time data pipelines & backend services",
-  "API design, integration & data pipelines",
+  "API design & partner integrations",
   "Trading infrastructure, fintech & insurance technology",
 ];
 
@@ -84,8 +83,6 @@ const JSON_LD = [
 // ── Page ──────────────────────────────────────────────────────────────────────
 
 export default function Home() {
-  const [resumeOpen, setResumeOpen] = useState(false);
-
   const blogs = allBlogs
     .sort(
       (a, b) =>
@@ -151,9 +148,8 @@ export default function Home() {
               {...fadeUp(0.32)}
               className="text-gray-600 dark:text-gray-300 max-w-[66ch] mb-7 leading-relaxed text-sm md:text-base"
             >
-              Four years across insurance and capital markets. I led the team
-              behind an insurance Point of Sale platform and wired up 200+
-              carrier APIs — now I&apos;m building trading infrastructure at{" "}
+              I&apos;m a senior backend engineer in Mumbai. I build market-data
+              and backtesting systems at{" "}
               <a
                 href={PORTFOLIO_CONFIG.currentEmployer.url}
                 target="_blank"
@@ -162,8 +158,17 @@ export default function Home() {
               >
                 {PORTFOLIO_CONFIG.currentEmployer.name}
               </a>
-              .
+              . I previously led an insurance platform integrating 13+ carriers.
             </motion.p>
+
+            <div className="mb-7 flex flex-wrap gap-3">
+              <Link href="/projects" className="rounded-lg bg-[#c08a3e] px-4 py-2.5 text-sm font-semibold text-[#18130c] hover:bg-[#d2a15d]">
+                View my work
+              </Link>
+              <a href={PORTFOLIO_CONFIG.resume} download className="rounded-lg border border-gray-300 px-4 py-2.5 text-sm font-semibold text-gray-700 hover:border-[#c08a3e] dark:border-zinc-700 dark:text-gray-200">
+                Download résumé
+              </a>
+            </div>
 
             {/* Focus areas */}
             <motion.ul {...fadeUp(0.38)} className="space-y-2 mb-8">
@@ -175,12 +180,12 @@ export default function Home() {
               ))}
             </motion.ul>
 
-            {/* Tearsheet — factsheet shape, drawdown included */}
+            {/* Career factsheet */}
             <motion.div {...fadeUp(0.44)} className="mb-8">
               <Tearsheet />
             </motion.div>
 
-            {/* Social icons + Resume CTA */}
+            {/* Social icons and API example */}
             <motion.div
               {...fadeUp(0.50)}
               className="flex items-center gap-3 flex-wrap mb-5"
@@ -196,16 +201,6 @@ export default function Home() {
 
               <ApiProof />
 
-              <button
-                onClick={() => setResumeOpen(true)}
-                className="ml-1 text-xs tracking-wide px-4 py-2 rounded-lg border transition-colors duration-200
-                           border-gray-300 dark:border-gray-700
-                           text-gray-700 dark:text-gray-300
-                           hover:border-[#c08a3e] hover:text-[#c08a3e]
-                           dark:hover:border-[#c08a3e] dark:hover:text-[#c08a3e]"
-              >
-                Resume&nbsp;→
-              </button>
             </motion.div>
 
             {/* Availability badge.
@@ -328,7 +323,7 @@ export default function Home() {
               Career curve
             </span>
             <span className="font-mono text-[9.5px] text-gray-400 dark:text-gray-600">
-              Jul 2021 &rarr; today &middot; flat leg is the gap, not a rendering bug
+              Illustrative timeline &middot; flat section marks time between roles
             </span>
           </div>
           <CareerCurve />
@@ -396,7 +391,6 @@ export default function Home() {
         </motion.div>
       </section>
 
-      <ResumeModal open={resumeOpen} onClose={() => setResumeOpen(false)} />
     </React.Fragment>
   );
 }

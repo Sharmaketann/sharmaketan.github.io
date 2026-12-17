@@ -1,4 +1,5 @@
 import { BY_SOURCE, INSTRUMENTS, type Segment } from "@/data/instruments";
+import { quotePrices } from "./quote-prices";
 
 /**
  * Upstream quote fetching.
@@ -60,11 +61,6 @@ export interface QuoteResult {
 let cache: QuotePayload | null = null;
 let inFlight: Promise<QuotePayload> | null = null;
 
-function round(n: number, dp = 4): number {
-  const f = 10 ** dp;
-  return Math.round(n * f) / f;
-}
-
 async function fetchUpstream(): Promise<QuotePayload> {
   const symbols = INSTRUMENTS.map((i) => i.source).join(",");
   const url = `${SPARK}?symbols=${encodeURIComponent(symbols)}&interval=1d&range=1d`;
@@ -89,18 +85,8 @@ async function fetchUpstream(): Promise<QuotePayload> {
   for (const r of results) {
     const meta = r?.response?.[0]?.meta;
     const inst = BY_SOURCE.get(r?.symbol ?? meta?.symbol);
-    const price = meta?.regularMarketPrice;
-    if (!inst || typeof price !== "number") continue;
-
-    const prev =
-      typeof meta?.chartPreviousClose === "number" ? meta.chartPreviousClose : null;
-    const change = prev === null ? null : round(price - prev);
-    const changePercent =
-      typeof meta?.regularMarketChangePercent === "number"
-        ? round(meta.regularMarketChangePercent, 2)
-        : prev
-          ? round(((price - prev) / prev) * 100, 2)
-          : null;
+    const prices = quotePrices(meta?.regularMarketPrice, meta?.chartPreviousClose);
+    if (!inst || !prices) continue;
 
     quotes.push({
       symbol: inst.symbol,
@@ -109,10 +95,7 @@ async function fetchUpstream(): Promise<QuotePayload> {
       segment: inst.segment,
       exchange: inst.exchange,
       currency: inst.currency,
-      price: round(price),
-      previousClose: prev === null ? null : round(prev),
-      change,
-      changePercent,
+      ...prices,
     });
   }
 

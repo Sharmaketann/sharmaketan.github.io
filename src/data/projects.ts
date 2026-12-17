@@ -1,9 +1,6 @@
 /**
  * Professional work. No repos and no screenshots — these are private
- * codebases — so they are described rather than linked, which is also the
- * honest shape for them. Facts here come from the resume and nowhere else;
- * where a number belongs and I do not have a verified one, it says TODO
- * rather than a plausible-looking figure.
+ * codebases. Describe the public product and the work I can share.
  */
 export interface WorkItem {
   title: string;
@@ -11,6 +8,8 @@ export interface WorkItem {
   org: string;
   summary: string;
   points: readonly string[];
+  flowLabel: string;
+  flow: readonly string[];
   stack: readonly string[];
   href?: string;
 }
@@ -22,10 +21,13 @@ export const WORK: readonly WorkItem[] = [
     summary:
       "Market-data streaming and the backtesting engine behind an AI quant and algo trading terminal for registered investment advisors.",
     points: [
-      "Real-time ingestion and WebSocket streaming into a ClickHouse time-series store that backs the analytics and charting surface.",
+      "Built a local simulator that replays a real market day. I use it to reproduce problems and check fixes before production.",
+      "Built real-time ingestion and WebSocket streaming into ClickHouse for analytics and charting.",
       "Backtesting and strategy engine, running advisor and quant-desk strategies against historical market data on an NSE/BSE-approved platform.",
       "Backend services in TypeScript and Python across the data path, with MongoDB for persistence and Redis for caching and hot-path reads.",
     ],
+    flowLabel: "Local replay workflow",
+    flow: ["Recorded market day", "Local replay", "Reproduce the issue", "Verify the fix"],
     stack: ["TypeScript", "Node.js", "Python", "MongoDB", "Redis", "ClickHouse", "WebSocket"],
     href: "https://wizzer.in/",
   },
@@ -35,13 +37,13 @@ export const WORK: readonly WorkItem[] = [
     summary:
       "Led the team that designed and shipped a Point of Sale portal for insurance agents, turning a pile of incompatible carrier APIs into one quote-and-issue flow.",
     points: [
-      "Integrated 200+ APIs across 13+ insurance carriers behind a single internal interface, so agents stopped caring whose contract was whose.",
-      "Owned security and data integrity for the backend services, including policyholder data.",
-      "Worked with the Risk team on a set of interconnected web applications, and with DevOps to keep deploys clean.",
-      // TODO: a number here would carry this entry — agents onboarded,
-      // quotes issued per day, or time-to-quote before and after.
+      "Unified 200+ APIs across 13+ insurers behind one broker workflow.",
+      "Helped redesign that workflow for different insurer KYC rules. The shared interface can request verification at the point each insurer requires it.",
+      "Designed a common renewal workflow, and owned backend security and data integrity for the portal."
     ],
-    stack: ["TypeScript", "Node.js", "React", "MongoDB", "REST"],
+    flowLabel: "Simplified quote-to-issue workflow",
+    flow: ["Broker portal", "Shared API", "Insurer adapter", "Carrier-specific KYC and issuance"],
+    stack: ["Node.js", "Express", "React", "MySQL", "AWS EC2", "REST"],
   },
 ] as const;
 

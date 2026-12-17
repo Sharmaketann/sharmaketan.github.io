@@ -31,7 +31,7 @@ export const asIndex = ([y, m]: YM) => y * 12 + m;
 
 export function heldMonths(start: YM, end: YM | null, now: Date | null): number | null {
   if (!end && !now) return null; // open position, clock not mounted yet
-  const to = end ? asIndex(end) : now!.getFullYear() * 12 + now!.getMonth();
+  const to = end ? asIndex(end) : now!.getUTCFullYear() * 12 + now!.getUTCMonth();
   return Math.max(1, to - asIndex(start) + 1);
 }
 
@@ -85,10 +85,9 @@ export const POSITIONS: Position[] = [
     sector: "Analytics",
     start: [2022, 8],
     end: [2023, 9],
-    result: "200+ APIs",
-    note: "Scaled up fast — integrating hundreds of APIs, leading small teams, and mentoring developers.",
+    note: "Integrated third-party data sources, led small teams, and mentored developers.",
     marks: [
-      "Integrated 200+ APIs, enhancing project functionality and data integration",
+      "Integrated third-party APIs and external data sources",
       "Optimised codebases for performance, scalability and maintainability",
       "Led development teams through task delegation and code reviews",
       "Managed and mentored developers, maintaining high-quality standards",
@@ -128,7 +127,8 @@ export const EDUCATION = {
 /** Everything the tearsheet needs, derived rather than restated. */
 export function tearsheet(now: Date | null) {
   const open = POSITIONS.find((p) => p.end === null) ?? null;
-  const totalMonths = POSITIONS.reduce(
+  // The open role needs a date. Never show a closed-roles subtotal as the total.
+  const totalMonths = !now && open ? null : POSITIONS.reduce(
     (sum, p) => sum + (heldMonths(p.start, p.end, now) ?? 0),
     0,
   );

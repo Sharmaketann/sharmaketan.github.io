@@ -19,6 +19,7 @@ import { ThemeToggler } from "@/components/theme-toggle";
 import { PORTFOLIO_CONFIG } from "@/data/portfolio.config";
 import { allBlogs } from "contentlayer/generated";
 import { CommandK } from "@/components/command-k";
+import { CareerClockProvider } from "@/components/career-clock";
 
 const space_grotesk = Space_Grotesk({
   subsets: ["latin"],
@@ -219,7 +220,9 @@ export default function RootLayout({
                   <TickerTape />
                 </div>
                 <Header />
-                {children}
+                <CareerClockProvider asOf={new Date().toISOString()}>
+                  {children}
+                </CareerClockProvider>
                 <SpeedInsights />
                 <Analytics />
                 <Footer />

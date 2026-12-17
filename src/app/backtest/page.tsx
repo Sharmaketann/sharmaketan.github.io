@@ -29,6 +29,9 @@ export default function BacktestPage() {
         </p>
       </div>
 
+      <p className="mb-4 rounded-lg border border-gray-200 px-4 py-3 text-sm text-gray-700 dark:border-zinc-800 dark:text-gray-300">
+        <strong>Start here:</strong> The default example compares a 20/50-day moving-average rule on Nifty 50 with buy-and-hold over five years, at a 0.10% cost per trade side. Change the cost to see how the results move.
+      </p>
       <BacktestPlayground />
 
       <h2 className="font-mono text-[10px] uppercase tracking-[0.16em] mb-3 mt-10" style={{ color: THEME.accent }}>

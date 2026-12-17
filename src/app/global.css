@@ -205,16 +205,21 @@ table {
 
 /* Policy Desk owns its palette without mutating the Trading light/dark preference. */
 body:has([data-portfolio-mode="insurance"]) {
-  color: #10283a;
-  background: radial-gradient(ellipse at 84% 12%,#e3efe8,transparent 38rem),#f8f5ee;
+  color:#12254e;
+  background:radial-gradient(ellipse 740px 530px at 76% 12%,#e6f2ff 0%,transparent 100%),linear-gradient(180deg,#fff 2%,#f5f9ff 54%,#ffffff 100%);
 }
 body:has([data-portfolio-mode="insurance"]) [data-trading-chrome] { display: none; }
-.policy-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:8px 20px; padding:17px 0; border-bottom:1px solid #cdd8d3; color:#10283a; }
-.policy-nav a { display:inline-block; padding:7px 0; font-weight:700; font-size:.85rem; }
-.policy-nav a:hover { color:#075d55; text-decoration:underline; text-underline-offset:4px; }
-.policy-nav a:focus-visible, .portfolio-mode-option:focus-visible { outline:2px solid #078b78; outline-offset:3px; border-radius:5px; }
-.policy-nav > a { font-size:1.05rem; }
-.policy-nav-list { display:flex; flex-wrap:wrap; gap:8px 18px; }
+.policy-nav { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:12px 24px; min-height:75px; padding:13px 0; border-bottom:1px solid #d9e5f2; color:#163b76; font-family:system-ui,sans-serif; }
+.policy-nav a { display:inline-flex; align-items:center; min-height:41px; font-weight:700; font-size:.84rem; }
+.policy-nav a:hover { color:#0f638a; text-decoration:underline; text-underline-offset:4px; }
+.policy-nav a:focus-visible,.portfolio-mode-option:focus-visible { outline:2px solid #217da8; outline-offset:3px; border-radius:5px; }
+.policy-brand { gap:9px; line-height:1.2; }
+.policy-brandIcon { width:42px;height:42px; display:grid; place-items:center; background:linear-gradient(145deg,#127c93,#254994); color:white; border-radius:11px; box-shadow:0 4px 11px #254c8240; }
+.policy-brandIcon svg { width:24px; height:24px; }
+.policy-brand strong,.policy-brand small { display:block; }.policy-brand strong { font-size:.98rem; }.policy-brand small { color:#516786; font-size:.68rem; }
+.policy-nav-list { display:flex; align-items:center; flex-wrap:wrap; gap:4px 19px; }
+.policy-nav-list .policy-nav-contact { min-height:36px; padding:0 13px; border:1px solid #c1d5ed; border-radius:999px; background:#fff; }
+@media(max-width:520px) { .policy-nav { gap:6px 14px; }.policy-nav-list { gap:3px 13px; }.policy-nav-list a { font-size:.77rem; } }
 .portfolio-footer-row { display:grid; grid-template-columns:1fr auto 1fr; gap:12px; align-items:end; padding: 0 0 20px; }
 .portfolio-footer-meta { grid-column:2; display:flex; flex-direction:column; align-items:center; gap:10px; padding-top:24px; }
 .portfolio-mode-control { justify-self:end; display:grid; justify-items:end; gap:5px; }
@@ -222,30 +227,37 @@ body:has([data-portfolio-mode="insurance"]) [data-trading-chrome] { display: non
 .dark .portfolio-mode-label { color:#a9b2bb; }
 .portfolio-mode-track { display:grid; grid-template-columns:1fr 1fr; position:relative; padding:3px; gap:0; isolation:isolate; border-radius:99px; border:1px solid #c9cbd1; background:#f5f3ee; }
 .portfolio-mode-thumb { position:absolute; top:3px; bottom:3px; left:3px; width:calc(50% - 3px); border-radius:99px; z-index:-1; background:#58401a; transition:transform .35s cubic-bezier(.2,.85,.25,1),background-color .35s; }
-.portfolio-mode-track[data-active="insurance"] .portfolio-mode-thumb { transform:translateX(100%); background:#075d55; }
+.portfolio-mode-track[data-active="insurance"] .portfolio-mode-thumb { transform:translateX(100%); background:#244b93; }
 .portfolio-mode-option { display:flex; align-items:center; justify-content:center; gap:6px; min-height:40px; padding:0 10px; border-radius:99px; color:#39454d; font-size:.79rem; font-weight:700; white-space:nowrap; }
 .portfolio-mode-option:hover { text-decoration:underline; text-underline-offset:3px; }
 .portfolio-mode-option[aria-current="page"] { color:#fff; }
 .dark .portfolio-mode-track { background:#1c1f24; border-color:#4a4f57; }
 .dark .portfolio-mode-option:not([aria-current="page"]) { color:#e0e5e9; }
-body:has([data-portfolio-mode="insurance"]) .portfolio-mode-track { background:#e4eee7; border-color:#a8bfb5; }
+body:has([data-portfolio-mode="insurance"]) .portfolio-mode-track { background:#eaf2fe; border-color:#bfd2eb; }
 body:has([data-portfolio-mode="insurance"]) .portfolio-mode-label,
 body:has([data-portfolio-mode="insurance"]) .portfolio-footer-meta :is(p,a),
-body:has([data-portfolio-mode="insurance"]) .portfolio-mode-option:not([aria-current="page"]) { color:#40565a; }
-body:has([data-portfolio-mode="insurance"]) .portfolio-footer-row { border-top:1px solid #cdd8d3; padding-top:9px; }
+body:has([data-portfolio-mode="insurance"]) .portfolio-mode-option:not([aria-current="page"]) { color:#385882; }
+body:has([data-portfolio-mode="insurance"]) .portfolio-footer-row { border-top:1px solid #d9e5f2; padding-top:9px; }
 @media (max-width: 715px) {
   .portfolio-footer-row { display:flex; flex-direction:column; align-items:stretch; }
   .portfolio-mode-control { align-self:flex-end; }
   .portfolio-footer-meta { align-items:flex-start; padding-top:12px; }
 }
 @keyframes portfolio-mode-ripple {
-  from { clip-path:circle(0px at var(--mode-ripple-x) var(--mode-ripple-y)); }
-  to { clip-path:circle(var(--mode-ripple-radius) at var(--mode-ripple-x) var(--mode-ripple-y)); }
+  0% { clip-path:circle(0px at var(--mode-ripple-x) var(--mode-ripple-y)); }
+  12% { clip-path:circle(36px at var(--mode-ripple-x) var(--mode-ripple-y)); }
+  100% { clip-path:circle(var(--mode-ripple-radius) at var(--mode-ripple-x) var(--mode-ripple-y)); }
+}
+@keyframes portfolio-mode-outgoing {
+  0%, 13% { opacity:1; }
+  72%,100% { opacity:.80; }
 }
 html.portfolio-mode-transition::view-transition { pointer-events:none; }
-html.portfolio-mode-transition::view-transition-old(root) { animation:none; mix-blend-mode:normal; }
-html.portfolio-mode-transition::view-transition-new(root) { animation:portfolio-mode-ripple 600ms cubic-bezier(.22,.75,.24,1) both; mix-blend-mode:normal; }
+html.portfolio-mode-transition::view-transition-group(root) { animation:none; }
+html.portfolio-mode-transition::view-transition-old(root) { animation:portfolio-mode-outgoing 1140ms ease-out both; mix-blend-mode:normal; }
+html.portfolio-mode-transition::view-transition-new(root) { animation:portfolio-mode-ripple 1140ms cubic-bezier(.34,.02,.37,1) both; mix-blend-mode:normal; }
 @media (prefers-reduced-motion: reduce) {
   .portfolio-mode-thumb { transition:none; }
+  html.portfolio-mode-transition::view-transition-old(root),
   html.portfolio-mode-transition::view-transition-new(root) { animation:none; }
 }

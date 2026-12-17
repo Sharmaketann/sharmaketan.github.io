@@ -24,11 +24,14 @@ export function Header() {
   if (rawPath === "/insurance") {
     return (
       <header className="policy-nav">
-        <Link href="/insurance">Policy Desk <span aria-hidden="true">/</span> Sharma Ketan</Link>
+        <Link href="/insurance" className="policy-brand">
+          <span className="policy-brandIcon" aria-hidden="true"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round"><path d="M12 22s-7-3.5-7-10V5l7-3 7 3v7c0 6.5-7 10-7 10Z"/><path d="m9 12 2 2 4-4"/></svg></span>
+          <span><strong>Sharma Ketan</strong><small>Insurance engineering</small></span>
+        </Link>
         <nav aria-label="Insurance portfolio" className="policy-nav-list">
           <a href="#case-study">Case study</a>
-          <a href="#quote-demo">Quote demo</a>
-          <Link href="/contact">Contact</Link>
+          <a href="#quote-demo">Carrier demo</a>
+          <Link className="policy-nav-contact" href="/contact">Get in touch ↗</Link>
         </nav>
       </header>
     );

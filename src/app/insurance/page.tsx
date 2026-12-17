@@ -1,72 +1,56 @@
 import type { Metadata } from "next";
 import Link from "next/link";
-import { QuoteDemo } from "./quote-demo";
+import { PolicyExplorer, QuoteDemo, PolicyIcon } from "./quote-demo";
 import styles from "./policy-desk.module.css";
 
-const description = "How Sharma Ketan led the build of a broker platform that brought 13+ insurers into one workflow, from carrier onboarding to production.";
-
+const description = "A case study in connecting 13+ insurers to one broker platform, by Sharma Ketan.";
 export const metadata: Metadata = {
-  title: "Policy Desk · Insurance Engineering",
+  title: "Insurance Engineering · Sharma Ketan",
   description,
   alternates: { canonical: "/insurance" },
-  openGraph: { title: "Policy Desk | Sharma Ketan", description, url: "/insurance", type: "website" },
-  twitter: { title: "Policy Desk | Sharma Ketan", description, card: "summary" },
+  openGraph: { title: "Insurance Engineering | Sharma Ketan", description, url: "/insurance", type: "website" },
 };
-
 const resume = "/Sharma_Ketan_Insurance_Resume.pdf";
-const categories = [
-  ["01", "Two-wheelers", "Motor insurance"],
-  ["02", "Private cars", "Motor insurance"],
-  ["03", "Passenger commercial", "PCV motor insurance"],
-  ["04", "Goods commercial", "GCV motor insurance"],
-  ["05", "Selected health", "Health integrations"],
-];
 const ownership = [
-  ["Onboarded carriers", "Worked through insurer-specific contracts and mapped the fields required for quotes, proposals, and policy issuance."],
-  ["Standardised the flow", "Helped design a shared interface so broker workflows did not have to change for every partner or KYC rule."],
-  ["Shipped to production", "Led the full-stack work from the first integrations through rollout, working with the Risk and DevOps teams."],
-];
+  ["connect", "Carrier onboarding", "Mapped each insurer’s inputs, status codes and policy documents into contracts the broker portal could use."],
+  ["layers", "A common workflow", "Standardised quotes, proposals and payments while letting KYC happen at the point each carrier required."],
+  ["shield", "Production rollout", "Led the full-stack team from the first integrations to production and worked with Risk and DevOps on rollout."],
+] as const;
 
 export default function InsurancePage() {
   return (
     <div className={styles.desk} data-portfolio-mode="insurance">
-      <div className={styles.hero}>
+      <section className={styles.hero} aria-labelledby="insurance-title">
         <div className={styles.heroCopy}>
-          <p className={styles.eyebrow}><span className={styles.liveDot} aria-hidden="true" /> Policy Desk <span aria-hidden="true">/</span> Insurance Engineering</p>
-          <h1>I led the build of a broker platform that brought <strong>13+ insurers</strong> into one workflow.</h1>
-          <p className={styles.lede}>I’m Sharma Ketan, a backend engineer in Mumbai and former Full Stack Lead at Insure Efficient. I led the build from carrier onboarding and API standardisation to production rollout.</p>
+          <p className={styles.eyebrow}><PolicyIcon name="shield" /> Insurance engineering portfolio</p>
+          <h1 id="insurance-title">One broker platform.<br /><strong>13+ insurers.</strong></h1>
+          <p className={styles.lede}>I’m Sharma Ketan. I led the team at Insure Efficient that took insurer integrations from onboarding and API standardisation to production.</p>
           <div className={styles.actions}>
-            <a className={styles.primary} href="#case-study">Read the case study <span aria-hidden="true">↓</span></a>
+            <a className={styles.primary} href="#case-study">Explore the case study <span aria-hidden="true">↘</span></a>
             <a className={styles.secondary} href={resume} download>Download insurance résumé <span aria-hidden="true">↓</span></a>
-            <Link className={styles.inlineLink} href="/contact">Contact me <span aria-hidden="true">↗</span></Link>
           </div>
-        </div>
-        <aside className={styles.scope} aria-labelledby="scope-title">
-          <div className={styles.scopeTop}><span id="scope-title">Integration scope</span><span>INSURE EFFICIENT</span></div>
-          <div className={styles.metric}><strong>13+</strong><span>insurers brought<br />into one workflow</span></div>
-          <ul>
-            {categories.map(([number, label, type]) => <li key={number}><span>{number}</span><strong>{label}</strong><small>{type}</small></li>)}
+          <ul className={styles.proof} aria-label="Project highlights">
+            <li><strong>13+</strong><span>Insurers onboarded</span></li>
+            <li><strong>200+</strong><span>Carrier API integrations by the team</span></li>
           </ul>
-        </aside>
-      </div>
-
+        </div>
+        <PolicyExplorer />
+      </section>
       <section className={styles.section} id="case-study" aria-labelledby="case-study-title">
         <div className={styles.sectionHead}>
-          <div><p className={styles.eyebrow}>01 / Case study</p><h2 id="case-study-title">One portal, many insurer contracts.</h2></div>
-          <p>Each carrier had its own API and rules. Brokers needed one place to compare quotes and issue policies without learning a different workflow for every insurer.</p>
+          <div><p className={styles.eyebrow}>Insure Efficient · Case study</p><h2 id="case-study-title">What I led</h2></div>
+          <p>One broker journey had to work across different insurers without hiding the rules that made each one different.</p>
         </div>
         <div className={styles.ownership}>
-          {ownership.map(([title, detail], index) => (
-            <article key={title}><span className={styles.stepIndex}>0{index + 1}</span><h3>{title}</h3><p>{detail}</p></article>
+          {ownership.map(([icon, title, detail]) => (
+            <article key={title}><div className={styles.stepIndex}><PolicyIcon name={icon} /></div><h3>{title}</h3><p>{detail}</p></article>
           ))}
         </div>
       </section>
-
       <QuoteDemo />
-
       <aside className={styles.current} aria-label="Current role">
         <div><p className={styles.eyebrow}>Currently at Wizzer AdvisorTech</p><p>I build market-data services, contribute to backtesting, and use a market-day replay to test fixes before release.</p></div>
-        <Link href="/book-journey" className={styles.inlineLink}>Full career journey <span aria-hidden="true">↗</span></Link>
+        <Link href="/book-journey" className={styles.secondary}>Full career journey <span aria-hidden="true">↗</span></Link>
       </aside>
     </div>
   );

@@ -44,7 +44,7 @@ const TECH = [
 const CURRENT = {
   company: "Wizzer AdvisorTech",
   url: "https://wizzer.in/",
-  what: "Market-data streaming and the backtesting engine behind an AI quant & algo trading terminal.",
+  what: "I build market-data pipelines and work on backtesting for Wizzer’s trading terminal. I also built a local market-day replay to reproduce issues and verify fixes before release.",
   stack: ["TypeScript", "Python", "ClickHouse", "Redis"],
 };
 

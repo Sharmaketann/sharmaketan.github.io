@@ -19,11 +19,11 @@ export const WORK: readonly WorkItem[] = [
     title: "Algo trading & quant terminal",
     org: "Wizzer AdvisorTech",
     summary:
-      "Market-data streaming and the backtesting engine behind an AI quant and algo trading terminal for registered investment advisors.",
+      "I build market-data services for Wizzer’s trading terminal and contribute to its strategy backtesting engine. I also built a local replay tool to test changes against a real market day.",
     points: [
       "Built a local simulator that replays a real market day. I use it to reproduce problems and check fixes before production.",
       "Built real-time ingestion and WebSocket streaming into ClickHouse for analytics and charting.",
-      "Backtesting and strategy engine, running advisor and quant-desk strategies against historical market data on an NSE/BSE-approved platform.",
+      "Contribute to the backtesting engine that runs advisor and quant-desk strategies against historical market data.",
       "Backend services in TypeScript and Python across the data path, with MongoDB for persistence and Redis for caching and hot-path reads.",
     ],
     flowLabel: "Local replay workflow",

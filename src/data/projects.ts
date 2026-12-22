@@ -3,46 +3,61 @@
  * codebases. Describe the public product and the work I can share.
  */
 export interface WorkItem {
+  id: string;
+  outcome: string;
   title: string;
   /** Joins to POSITIONS in career.ts, which owns the dates and the title. */
   org: string;
   summary: string;
   points: readonly string[];
   flowLabel: string;
-  flow: readonly string[];
+  flow: readonly (readonly [string, string])[];
   stack: readonly string[];
   href?: string;
 }
 
 export const WORK: readonly WorkItem[] = [
   {
+    id: "trading",
+    outcome: "I can now repeat the same market day locally to check a fix before release.",
     title: "Algo trading & quant terminal",
     org: "Wizzer AdvisorTech",
     summary:
-      "I build market-data services for Wizzer’s trading terminal and contribute to its strategy backtesting engine. I also built a local replay tool to test changes against a real market day.",
+      "A bug in a fast-moving market feed can disappear before you have a chance to debug it. I built a simulator that brings a recorded trading day back to a developer’s laptop.",
     points: [
-      "Built a local simulator that replays a real market day. I use it to reproduce problems and check fixes before production.",
-      "Built real-time ingestion and WebSocket streaming into ClickHouse for analytics and charting.",
-      "Contribute to the backtesting engine that runs advisor and quant-desk strategies against historical market data.",
-      "Backend services in TypeScript and Python across the data path, with MongoDB for persistence and Redis for caching and hot-path reads.",
+      "I built real-time market data ingestion and WebSocket streaming. ClickHouse serves the historical data for charts and analytics.",
+      "I also contribute to the backtesting engine that runs strategies against historical data.",
+      "The TypeScript and Python services use MongoDB for persistence and Redis for frequently requested data.",
     ],
     flowLabel: "Local replay workflow",
-    flow: ["Recorded market day", "Local replay", "Reproduce the issue", "Verify the fix"],
+    flow: [
+      ["Recorded market day", "Start with the trading session that contained the issue."],
+      ["Local replay", "Feed the recorded events back into the local system so the exchange does not need to be open."],
+      ["Reproduce the issue", "Find the sequence that triggers the unexpected behaviour and isolate the failing code."],
+      ["Verify the fix", "Run the same input again after the change and compare the output."],
+    ],
     stack: ["TypeScript", "Node.js", "Python", "MongoDB", "Redis", "ClickHouse", "WebSocket"],
     href: "https://wizzer.in/",
   },
   {
+    id: "insurance-platform",
+    outcome: "Portal engagement rose 20%. I received an internal award for my work on the launch.",
     title: "Insurance Point of Sale platform",
     org: "Insure Efficient",
     summary:
-      "Led the team that designed and shipped a Point of Sale portal for insurance agents, turning a pile of incompatible carrier APIs into one quote-and-issue flow.",
+      "Insurers used different field names, status codes and identity checks. I led the team that gave brokers a single path from quote to policy issuance.",
     points: [
-      "Unified 200+ APIs across 13+ insurers behind one broker workflow.",
-      "Helped redesign that workflow for different insurer KYC rules. The shared interface can request verification at the point each insurer requires it.",
-      "Designed a common renewal workflow, and owned backend security and data integrity for the portal."
+      "Our team unified 200+ APIs across 13+ insurers behind one broker workflow.",
+      "I helped redesign the workflow so each insurer could request identity verification at the right stage.",
+      "I designed the shared renewal workflow and owned backend security and data integrity."
     ],
     flowLabel: "Simplified quote-to-issue workflow",
-    flow: ["Broker portal", "Shared API", "Insurer adapter", "Carrier-specific KYC and issuance"],
+    flow: [
+      ["Broker portal", "Agents enter policy details and compare quotes in one place."],
+      ["Shared API", "The portal works with a consistent set of fields and statuses."],
+      ["Insurer adapter", "Map carrier-specific names, units and response codes into that shared format."],
+      ["Identity and issuance", "Ask for verification at the carrier’s required stage, then complete the policy."],
+    ],
     stack: ["Node.js", "Express", "React", "MySQL", "AWS EC2", "REST"],
   },
 ] as const;

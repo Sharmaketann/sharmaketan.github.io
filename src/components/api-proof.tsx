@@ -57,12 +57,12 @@ export function ApiProof() {
 
   const good = probe !== null && probe.status >= 200 && probe.status < 300 && !probe.stale;
   const colour =
-    probe === null ? "#8b95a3" : good ? THEME.up : probe.status === 0 ? THEME.down : THEME.accent;
+    probe === null ? "#8b95a3" : good ? "var(--quote-up)" : probe.status === 0 ? THEME.down : THEME.accent;
 
   return (
     <Link
       href="/api-docs"
-      className="group inline-flex items-center gap-2 rounded-md border border-gray-200 dark:border-zinc-800 px-2.5 py-1.5 hover:border-gray-300 dark:hover:border-zinc-700 transition-colors max-w-full"
+      className="group inline-flex flex-wrap items-center gap-2 rounded-md border border-gray-200 dark:border-zinc-800 px-2.5 py-1.5 hover:border-gray-300 dark:hover:border-zinc-700 transition-colors max-w-full"
       title="A live call to this site's own API"
     >
       <span className="relative flex h-1.5 w-1.5 shrink-0">
@@ -75,11 +75,11 @@ export function ApiProof() {
         <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ backgroundColor: colour }} />
       </span>
 
-      <code className="font-mono text-[10px] text-gray-500 dark:text-gray-400 truncate">
+      <code className="font-mono text-xs text-gray-500 dark:text-gray-400 truncate">
         GET /api/v1/quotes
       </code>
 
-      <span className="font-mono text-[10px] tabular-nums shrink-0" style={{ color: colour }}>
+      <span className="font-mono text-xs tabular-nums shrink-0" style={{ color: colour }}>
         {probe === null
           ? "···"
           : probe.status === 0

@@ -40,6 +40,8 @@ interface Item {
 
 const PAGES: { label: string; path: string; hint: string }[] = [
   { label: "Home", path: "/", hint: "The hero and the tearsheet" },
+  { label: "Labs", path: "/#labs", hint: "Market replay and carrier simulations" },
+  { label: "Insurance", path: "/insurance", hint: "Carrier integrations and policy workflow" },
   { label: "Journey", path: "/book-journey", hint: "Career as a trade blotter" },
   { label: "Blog", path: "/blog", hint: "Everything written" },
   { label: "Projects", path: "/projects", hint: "Work, and the earlier stuff" },

@@ -15,7 +15,7 @@ export const ProjectCard = ({ project }: Props) => {
         <Image
           src={project.thumbnail}
           alt={`Screenshot of ${project.title}`}
-          className="w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
+          className="w-full object-cover transition-transform duration-500 motion-safe:group-hover:scale-[1.03]"
           width={600}
           height={340}
           unoptimized
@@ -32,8 +32,8 @@ export const ProjectCard = ({ project }: Props) => {
             href={project.repo}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Source code"
-            className="text-gray-400 dark:text-gray-500 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
+            aria-label={`Source code for ${project.title}`}
+            className="text-slate-600 dark:text-slate-300 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
           >
             <GitHubIcon className="h-4 w-4" />
           </Link>
@@ -41,8 +41,8 @@ export const ProjectCard = ({ project }: Props) => {
             href={project.external}
             target="_blank"
             rel="noopener noreferrer"
-            aria-label="Live site"
-            className="text-gray-400 dark:text-gray-500 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
+            aria-label={`Live site for ${project.title}`}
+            className="text-slate-600 dark:text-slate-300 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
           >
             <LinkIcon className="h-4 w-4" />
           </Link>
@@ -50,7 +50,7 @@ export const ProjectCard = ({ project }: Props) => {
       </div>
 
       {/* Description */}
-      <p className="text-xs text-gray-500 dark:text-gray-400 leading-relaxed line-clamp-3 mb-3">
+      <p className="text-sm text-gray-600 dark:text-gray-400 leading-relaxed line-clamp-3 mb-3">
         {project.description}
       </p>
 

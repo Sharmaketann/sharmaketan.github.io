@@ -49,20 +49,20 @@ export function MarketStatusPill({ compact = false }: { compact?: boolean }) {
         <span className="relative inline-flex rounded-full h-1.5 w-1.5" style={{ backgroundColor: dot }} />
       </span>
 
-      <span className="font-mono text-[10px] tracking-wide text-gray-600 dark:text-gray-300">
+      <span className="font-mono text-xs tracking-wide text-gray-600 dark:text-gray-300">
         NSE {STATE_LABEL[status.state].toUpperCase()}
       </span>
 
       <span className="h-2.5 w-px bg-gray-200 dark:bg-zinc-700" aria-hidden />
 
-      <span className="font-mono text-[10px] tabular-nums text-gray-500 dark:text-gray-400">
+      <span className="font-mono text-xs tabular-nums text-gray-500 dark:text-gray-400">
         {status.istTime} IST
       </span>
 
       {!compact && (
         <>
           <span className="h-2.5 w-px bg-gray-200 dark:bg-zinc-700" aria-hidden />
-          <span className="font-mono text-[10px] text-gray-400 dark:text-gray-500 whitespace-nowrap">
+          <span className="font-mono text-xs text-gray-600 dark:text-gray-300 whitespace-nowrap">
             {status.nextLabel}
           </span>
         </>

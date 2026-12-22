@@ -158,7 +158,7 @@ export function CareerCurve() {
         </svg>
 
         {/* Readout sits outside the SVG so text never scales with preserveAspectRatio="none" */}
-        <div className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 font-mono text-[10px] text-gray-500 dark:text-gray-400">
+        <div className="mt-1.5 grid grid-cols-[auto_minmax(0,1fr)_auto] items-start gap-2 font-mono text-xs text-gray-500 dark:text-gray-400">
           <span className="whitespace-nowrap">{points[0].label}</span>
           <span className="min-w-0 break-words text-center" style={{ color: active?.position ? THEME.accent : undefined }}>
             {active ? describe(active) : "Hover, tap or use arrow keys"}

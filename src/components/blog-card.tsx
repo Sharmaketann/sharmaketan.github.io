@@ -12,12 +12,12 @@ export function BlogCard({ blog }: { blog: BlogCardProps }) {
       <div className="flex items-baseline gap-3 mb-2">
         <time
           dateTime={blog.publishedAt}
-          className="text-xs text-gray-400 dark:text-gray-500 tabular-nums shrink-0"
+          className="text-xs text-gray-600 dark:text-gray-300 tabular-nums shrink-0"
         >
           {formatDate(blog.publishedAt)}
         </time>
         <span className="text-xs text-gray-300 dark:text-zinc-700">·</span>
-        <span className="text-xs text-gray-400 dark:text-gray-500">
+        <span className="text-xs text-gray-600 dark:text-gray-300">
           {blog.readingTime.text}
         </span>
       </div>

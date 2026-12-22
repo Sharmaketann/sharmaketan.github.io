@@ -68,7 +68,7 @@ function Field({ label, value, children }: { label: string; value: string; child
   return (
     <label className="block">
       <span className="flex items-baseline justify-between mb-1">
-        <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600">
+        <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300">
           {label}
         </span>
         <span className="font-mono text-[10px] tabular-nums text-gray-600 dark:text-gray-300">{value}</span>
@@ -178,7 +178,7 @@ export function BacktestPlayground() {
         </Field>
 
         <div>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600 block mb-1.5">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300 block mb-1.5">
             Strategy
           </span>
           <div className="flex flex-wrap gap-1.5">
@@ -198,7 +198,7 @@ export function BacktestPlayground() {
               );
             })}
           </div>
-          <p className="text-[11px] leading-relaxed text-gray-400 dark:text-gray-600 mt-2">
+          <p className="text-[11px] leading-relaxed text-slate-600 dark:text-slate-300 mt-2">
             {STRATEGIES.find((s) => s.id === strategy)!.blurb}
           </p>
         </div>
@@ -239,7 +239,7 @@ export function BacktestPlayground() {
         </Field>
 
         <div>
-          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600 block mb-1.5">
+          <span className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300 block mb-1.5">
             Window
           </span>
           <div className="flex gap-1.5">
@@ -272,12 +272,12 @@ export function BacktestPlayground() {
           <>
             <div className="flex items-baseline justify-between gap-3 mb-2 flex-wrap">
               <span className="font-mono text-[10.5px] text-gray-600 dark:text-gray-300">
-                {data.symbol} <span className="text-gray-400 dark:text-gray-600">· {data.from} → {data.to} · {data.bars} bars</span>
+                {data.symbol} <span className="text-slate-600 dark:text-slate-300">· {data.from} → {data.to} · {data.bars} bars</span>
               </span>
               <span className="font-mono text-[10px] tabular-nums" style={{ opacity: loading ? 0.4 : 1 }}>
                 <span style={{ color: THEME.accent }}>strategy</span>
                 <span className="text-gray-300 dark:text-zinc-700"> / </span>
-                <span className="text-gray-400 dark:text-gray-500">buy &amp; hold</span>
+                <span className="text-slate-600 dark:text-slate-300">buy &amp; hold</span>
               </span>
             </div>
 
@@ -353,7 +353,7 @@ export function BacktestPlayground() {
                     style={{ color: good === null ? undefined : good ? THEME.up : THEME.down }}>
                     {v}
                   </dd>
-                  <dt className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-gray-400 dark:text-gray-600 mt-0.5">
+                  <dt className="font-mono text-[8.5px] uppercase tracking-[0.08em] text-slate-600 dark:text-slate-300 mt-0.5">
                     {k}
                   </dt>
                 </div>
@@ -363,7 +363,7 @@ export function BacktestPlayground() {
             {/* Trades */}
             {data.trades.length > 0 && (
               <div className="mt-4">
-                <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600 mb-2">
+                <p className="font-mono text-[9.5px] uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300 mb-2">
                   Last {data.trades.length} of {data.tradeCount} trades
                 </p>
                 <div className="overflow-x-auto rounded-lg border border-gray-100 dark:border-zinc-800">
@@ -371,7 +371,7 @@ export function BacktestPlayground() {
                     <thead>
                       <tr className="border-b border-gray-100 dark:border-zinc-800">
                         {["Entry", "Exit", "Bars", "Return"].map((h, i) => (
-                          <th key={h} className={`font-mono text-[8.5px] uppercase tracking-[0.08em] text-gray-400 dark:text-gray-600 font-normal px-2.5 py-1.5 ${i === 3 ? "text-right" : "text-left"}`}>
+                          <th key={h} className={`font-mono text-[8.5px] uppercase tracking-[0.08em] text-slate-600 dark:text-slate-300 font-normal px-2.5 py-1.5 ${i === 3 ? "text-right" : "text-left"}`}>
                             {h}
                           </th>
                         ))}
@@ -384,7 +384,7 @@ export function BacktestPlayground() {
                           <td className="font-mono text-[10.5px] tabular-nums px-2.5 py-1.5 text-gray-500 dark:text-gray-400">
                             {t.exitTime ? fmtDate(t.exitTime) : <span style={{ color: THEME.up }}>open</span>}
                           </td>
-                          <td className="font-mono text-[10.5px] tabular-nums px-2.5 py-1.5 text-gray-400 dark:text-gray-600">{t.bars}</td>
+                          <td className="font-mono text-[10.5px] tabular-nums px-2.5 py-1.5 text-slate-600 dark:text-slate-300">{t.bars}</td>
                           <td className="font-mono text-[10.5px] tabular-nums px-2.5 py-1.5 text-right"
                             style={{ color: t.returnPct === null ? undefined : t.returnPct >= 0 ? THEME.up : THEME.down }}>
                             {t.returnPct === null ? "—" : `${t.returnPct > 0 ? "+" : ""}${t.returnPct}%`}

@@ -52,7 +52,7 @@ export default function BacktestPage() {
         ))}
       </ul>
 
-      <p className="text-[12px] leading-relaxed text-gray-400 dark:text-gray-600 max-w-prose mb-6">
+      <p className="text-[12px] leading-relaxed text-slate-600 dark:text-slate-300 max-w-prose mb-6">
         This is a toy for showing how the machinery fits together, not evidence that
         any of these rules work. Past data is the one thing a backtest is guaranteed
         to fit. It is not advice, and nobody should trade off it. The same engine is

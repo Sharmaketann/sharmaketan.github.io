@@ -73,7 +73,7 @@ function Side({
   return (
     <div>
       <div className="flex items-center gap-2 mb-3">
-        <span className="font-mono text-[10px] uppercase tracking-[0.14em]" style={{ color: colour }}>
+        <span className="font-mono text-xs uppercase tracking-[0.14em]" style={{ color: colour }}>
           {side}
         </span>
         <span className="flex-1 h-px" style={{ backgroundColor: `${colour}33` }} />
@@ -81,10 +81,10 @@ function Side({
       <ul className="space-y-3">
         {items.map((i) => (
           <li key={i.claim}>
-            <p className="text-[13px] font-medium text-gray-900 dark:text-gray-100 leading-snug">
+            <p className="text-sm font-medium text-gray-900 dark:text-gray-100 leading-snug">
               {i.claim}
             </p>
-            <p className="text-[12px] text-gray-500 dark:text-gray-400 leading-relaxed mt-0.5">
+            <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed mt-0.5">
               {i.why}
             </p>
           </li>

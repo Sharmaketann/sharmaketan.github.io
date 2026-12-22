@@ -42,3 +42,10 @@ test("career curve extends past October and rolls into new months without new ro
   assert.equal(duringBreak.position, undefined);
   assert.equal(duringBreak.value, beforeBreak.value);
 });
+
+test("replaying the same ticks with an exchange-time check prevents a stale overwrite", async () => {
+  const { replay } = await import("../src/lib/replay.ts");
+  assert.deepEqual(replay(false).map(t => t.displayed), [101, 104, 102]);
+  assert.deepEqual(replay(true).map(t => t.displayed), [101, 104, 104]);
+  assert.deepEqual(replay(true).map(t => t.ignored), [false, false, true]);
+});

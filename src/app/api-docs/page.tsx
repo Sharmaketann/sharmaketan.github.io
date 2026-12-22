@@ -88,7 +88,7 @@ export default function ApiDocs() {
               >
                 {e.path}
               </a>
-              <span className="font-mono text-[9.5px] text-gray-400 dark:text-gray-600 ml-auto">
+              <span className="font-mono text-[9.5px] text-slate-600 dark:text-slate-300 ml-auto">
                 cache {e.cache}
               </span>
             </div>
@@ -122,14 +122,14 @@ curl -s 'https://sharmaketann.in/api/v1/quotes?symbols=NIFTY,GOLD' | jq '.data'`
           ["Commodities · COMEX/NYMEX · USD", commodities],
         ].map(([label, list]) => (
           <div key={label as string} className="rounded-lg border border-gray-100 dark:border-zinc-800 p-3.5">
-            <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600 mb-2">
+            <p className="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300 mb-2">
               {label as string}
             </p>
             <ul className="space-y-1">
               {(list as typeof INSTRUMENTS).map((i) => (
                 <li key={i.symbol} className="font-mono text-[11px] text-gray-600 dark:text-gray-300">
                   {i.symbol}
-                  <span className="text-gray-400 dark:text-gray-600"> · {i.source}</span>
+                  <span className="text-slate-600 dark:text-slate-300"> · {i.source}</span>
                 </li>
               ))}
             </ul>

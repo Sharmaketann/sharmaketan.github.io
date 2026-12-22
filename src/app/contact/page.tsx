@@ -81,7 +81,7 @@ export default function ContactPage() {
                 className="group flex items-baseline justify-between gap-4 py-4 transition-colors"
               >
                 <span className="min-w-0">
-                  <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-gray-400 dark:text-gray-600 mb-1">
+                  <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-slate-600 dark:text-slate-300 mb-1">
                     {c.label}
                   </span>
                   <span
@@ -95,7 +95,7 @@ export default function ContactPage() {
                   </span>
                 </span>
                 <span className="shrink-0 text-right">
-                  <span className="hidden sm:block text-xs text-gray-400 dark:text-gray-600">
+                  <span className="hidden sm:block text-xs text-slate-600 dark:text-slate-300">
                     {c.note}
                   </span>
                 </span>

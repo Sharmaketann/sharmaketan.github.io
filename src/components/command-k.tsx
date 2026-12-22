@@ -72,9 +72,9 @@ export function CommandKTrigger() {
     <button
       onClick={open}
       aria-label="Open command palette"
-      className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-gray-200 dark:border-zinc-800 px-2 py-1 text-gray-400 dark:text-gray-600 hover:border-[#c08a3e] hover:text-[#c08a3e] dark:hover:border-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
+      className="hidden sm:inline-flex items-center gap-1.5 rounded-md border border-gray-200 dark:border-zinc-800 px-2 py-1 text-gray-600 dark:text-gray-300 hover:border-[#c08a3e] hover:text-[#c08a3e] dark:hover:border-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
     >
-      <span className="font-mono text-[10px] leading-none">
+      <span className="font-mono text-xs leading-none">
         {mac ? "⌘" : "Ctrl"}K
       </span>
     </button>

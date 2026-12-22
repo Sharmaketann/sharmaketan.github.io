@@ -44,7 +44,7 @@ export function Arcade() {
                 aria-selected={on}
                 aria-controls={`panel-${t.id}`}
                 onClick={() => setTab(t.id)}
-                className="px-3 py-1.5 rounded-lg font-mono text-[10.5px] border transition-colors"
+                className="px-3 py-1.5 rounded-lg font-mono text-xs border transition-colors"
                 style={
                   on
                     ? { color: THEME.accent, borderColor: THEME.accent, backgroundColor: THEME.accentWash }
@@ -57,7 +57,7 @@ export function Arcade() {
           })}
         </div>
 
-        <p className="text-center font-mono text-[9.5px] text-gray-400 dark:text-gray-600 mb-4">
+        <p className="text-center font-mono text-xs text-slate-600 dark:text-slate-300 mb-4">
           {TABS.find((t) => t.id === tab)!.blurb}
         </p>
 

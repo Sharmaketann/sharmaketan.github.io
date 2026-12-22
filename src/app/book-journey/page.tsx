@@ -60,13 +60,13 @@ function Row({ p, now, index }: { p: Position; now: Date | null; index: number }
 
           <span className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 truncate">
             {p.role}
-            <span className="hidden md:inline font-normal text-gray-400 dark:text-gray-500">
+            <span className="hidden md:inline font-normal text-slate-600 dark:text-slate-300">
               {" · "}{p.org}
             </span>
           </span>
 
           {/* Mobile-only meta line */}
-          <span className="md:hidden col-span-2 font-mono text-[10px] text-gray-400 dark:text-gray-500 tabular-nums">
+          <span className="md:hidden col-span-2 font-mono text-[10px] text-slate-600 dark:text-slate-300 tabular-nums">
             {p.org} · {label(p.start)} → {p.end ? label(p.end) : "open"} · {heldLabel(months)}
           </span>
 
@@ -104,7 +104,7 @@ function Row({ p, now, index }: { p: Position; now: Date | null; index: number }
         </div>
 
         <div className="mt-1 flex items-center gap-2 flex-wrap">
-          <span className="font-mono text-[9.5px] text-gray-400 dark:text-gray-600">{p.sector}</span>
+          <span className="font-mono text-[9.5px] text-slate-600 dark:text-slate-300">{p.sector}</span>
           {p.result && (
             <span className="font-mono text-[9.5px]" style={{ color: THEME.up }}>
               {p.result}
@@ -205,7 +205,7 @@ export default function BookJourney() {
         ].map(([k, v]) => (
           <div key={k} className="bg-white dark:bg-zinc-950 px-3 py-2.5">
             <div className="font-mono text-[13px] tabular-nums text-gray-900 dark:text-gray-100 truncate">{v}</div>
-            <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-gray-400 dark:text-gray-600 mt-0.5">{k}</div>
+            <div className="font-mono text-[9px] uppercase tracking-[0.1em] text-slate-600 dark:text-slate-300 mt-0.5">{k}</div>
           </div>
         ))}
       </div>
@@ -215,7 +215,7 @@ export default function BookJourney() {
         {["Symbol", "Position", "Entry", "Exit", "Held", ""].map((h, i) => (
           <span
             key={h || i}
-            className={`font-mono text-[9px] uppercase tracking-[0.12em] text-gray-400 dark:text-gray-600 ${i === 5 ? "justify-self-end" : ""}`}
+            className={`font-mono text-[9px] uppercase tracking-[0.12em] text-slate-600 dark:text-slate-300 ${i === 5 ? "justify-self-end" : ""}`}
           >
             {h}
           </span>
@@ -236,25 +236,25 @@ export default function BookJourney() {
         transition={{ delay: 0.3 }}
         className="mt-3 flex items-center gap-3 px-2 py-2.5 rounded-md border border-dashed border-gray-200 dark:border-zinc-800"
       >
-        <span className="font-mono text-[11px] text-gray-400 dark:text-gray-600">CAREER BREAK</span>
-        <span className="font-mono text-[10.5px] tabular-nums text-gray-400 dark:text-gray-600">
+        <span className="font-mono text-[11px] text-slate-600 dark:text-slate-300">CAREER BREAK</span>
+        <span className="font-mono text-[10.5px] tabular-nums text-slate-600 dark:text-slate-300">
           {label(FLAT.start)} → {label(FLAT.end)}
         </span>
-        <span className="font-mono text-[10px] text-gray-400 dark:text-gray-600 ml-auto">
+        <span className="font-mono text-[10px] text-slate-600 dark:text-slate-300 ml-auto">
           {flatMonths} mo · no position
         </span>
       </motion.div>
 
       {/* ── Education ── */}
       <div className="mt-10 pt-6 border-t border-gray-100 dark:border-zinc-800">
-        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-gray-400 dark:text-gray-600 mb-3">
+        <p className="font-mono text-[9px] uppercase tracking-[0.14em] text-slate-600 dark:text-slate-300 mb-3">
           Pre-listing
         </p>
         <div className="flex items-baseline justify-between gap-3 flex-wrap">
           <div>
             <p className="text-[13px] font-semibold text-gray-900 dark:text-gray-100">{EDUCATION.qual}</p>
             <p className="text-xs text-gray-500 dark:text-gray-400 mt-0.5">{EDUCATION.org}</p>
-            <p className="font-mono text-[10px] text-gray-400 dark:text-gray-600 mt-1">{EDUCATION.detail}</p>
+            <p className="font-mono text-[10px] text-slate-600 dark:text-slate-300 mt-1">{EDUCATION.detail}</p>
           </div>
           <span className="font-mono text-[10.5px] tabular-nums text-gray-500 dark:text-gray-400">
             {label(EDUCATION.start)} → {label(EDUCATION.end)}

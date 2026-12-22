@@ -29,7 +29,7 @@ export const PORTFOLIO_CONFIG = {
     url: "https://sharmaketann.in",
     title: "Sharma Ketan",
     description:
-      "Sharma Ketan — Senior Backend Developer specializing in TypeScript, Node.js, React and Next.js. Building algo-trading and insurance technology in Mumbai, India.",
+      "Sharma Ketan — Senior Backend Developer in Mumbai building real-time market data pipelines, backtesting systems and insurance APIs with TypeScript, Node.js and Python.",
     socialBanner: "/og?title=Sharma+Ketan",
     keywords: [
       "Sharma Ketan",
@@ -66,10 +66,11 @@ export const PORTFOLIO_CONFIG = {
   // ── Navigation ───────────────────────────────────────────────────────────
   /** Drives the header. Add or remove routes here to update the nav. */
   nav: [
-    { path: "/", name: "Home" },
-    { path: "/blog", name: "Blog" },
-    { path: "/projects", name: "Projects" },
-    { path: "/backtest", name: "Backtest" },
-    { path: "/api-docs", name: "API" },
+    { path: "/projects", name: "Work" },
+    { path: "/#labs", name: "Labs" },
+    { path: "/insurance", name: "Insurance" },
+    { path: "/book-journey", name: "Experience" },
+    { path: "/blog", name: "Writing" },
+    { path: "/contact", name: "Contact" },
   ] as const,
 } as const;

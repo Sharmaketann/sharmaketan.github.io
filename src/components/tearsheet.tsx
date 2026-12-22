@@ -1,7 +1,6 @@
 "use client";
 
 import { useCareerDate } from "@/components/career-clock";
-import { THEME } from "@/data/theme";
 import { label, heldLabel, tearsheet } from "@/data/career";
 
 /**
@@ -31,22 +30,22 @@ export function Tearsheet() {
 
   return (
     <div className="border-y border-gray-100 dark:border-zinc-800 py-4">
-      <p className="font-mono text-[9px] uppercase tracking-[0.16em] text-gray-400 dark:text-gray-600 mb-3">
-        Tearsheet
+      <p className="font-mono text-xs uppercase tracking-[0.16em] text-gray-600 dark:text-gray-300 mb-3">
+        Career summary
       </p>
-      <dl className="grid grid-cols-2 sm:grid-cols-3 gap-x-5 gap-y-3">
+      <dl className="grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-5 gap-x-5 gap-y-3">
         {rows.map((r) => (
           <div key={r.k}>
             <dd
-              className="font-mono text-[13px] tabular-nums leading-tight"
+              className="font-mono text-sm tabular-nums leading-tight"
               style={{
                 color:
-                  r.tone === "up" ? THEME.up : r.tone === "down" ? THEME.down : undefined,
+                  r.tone === "up" ? "var(--quote-up)" : r.tone === "down" ? "var(--quote-down)" : undefined,
               }}
             >
               {r.v}
             </dd>
-            <dt className="text-[10px] text-gray-400 dark:text-gray-500 tracking-wide mt-0.5">
+            <dt className="text-xs text-gray-600 dark:text-gray-300 tracking-wide mt-0.5">
               {r.k}
             </dt>
           </div>

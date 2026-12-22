@@ -445,7 +445,9 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     const el = mount.current;
     if (!el) return;
 
-    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
+    let reduce = preference.matches;
+    const onMotion = () => { reduce = preference.matches; };
 
     // ── Scene ───────────────────────────────────────────────────────────────
     const scene = new THREE.Scene();
@@ -819,16 +821,14 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     };
 
     // ── Interaction ─────────────────────────────────────────────────────────
-    // The canvas hangs over the page, so it must never swallow clicks: it is
-    // pointer-events:none and the listeners live on window instead, picking
-    // the card by raycast. Anything that is not the card passes straight
-    // through to the links and buttons underneath.
+    // Only the pass owns pointer interaction. Capture a drag until release,
+    // but let vertical swipes scroll the page on touch screens.
     const ray = new THREE.Raycaster();
     const ptr = new THREE.Vector2();
     const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     const hitPt = new THREE.Vector3();
     const want = new THREE.Vector3();
-    let hovering = false;
+    let activePointer: number | null = null;
     let downAt = 0;
     let downX = 0;
     let downY = 0;
@@ -852,15 +852,13 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       return hits.length ? hits[0] : null;
     };
 
-    const setCursor = (v: boolean) => {
-      if (v === hovering) return;
-      hovering = v;
-      document.body.style.cursor = v ? "grab" : "";
-    };
-
     const onDown = (e: PointerEvent) => {
+      if (pressed || !e.isPrimary || e.button !== 0) return;
       const hit = pickCard(e);
       if (!hit) return;
+      activePointer = e.pointerId;
+      el.setPointerCapture(e.pointerId);
+      el.focus({ preventScroll: true });
 
       pressed = true;
       downAt = performance.now();
@@ -883,17 +881,18 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
         pp.px = pp.x; pp.py = pp.y; pp.pz = pp.z;
         want.set(pp.x, pp.y, pp.z);
         dragLink = { a: best, b: PTR, rest: 0, k: HOLD };
-        document.body.style.cursor = "grabbing";
-        document.body.style.userSelect = "none";
+        el.style.cursor = "grabbing";
+        el.style.userSelect = "none";
       }
       e.preventDefault();
     };
 
     const onMove = (e: PointerEvent) => {
       if (!pressed) {
-        if (!reduce) setCursor(!!pickCard(e));
+        el.style.cursor = pickCard(e) ? (reduce ? "pointer" : "grab") : "";
         return;
       }
+      if (e.pointerId !== activePointer) return;
       moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY));
       if (!toNdc(e)) return;
       ray.setFromCamera(ptr, camera);
@@ -902,7 +901,8 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     };
 
     const onUp = (e: PointerEvent) => {
-      if (!pressed) return;
+      if (!pressed || activePointer !== e.pointerId) return;
+      activePointer = null;
       pressed = false;
 
       const quick = performance.now() - downAt < 400 && moved < 6;
@@ -916,7 +916,7 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
           p.pz = p.z - (p.z - p.pz) * THROW;
         }
       }
-      if (quick) {
+      if (quick && e.type === "pointerup") {
         // Turn away from the side that was clicked, which is how a real card
         // behaves when you flick its edge.
         cardBasis();
@@ -928,15 +928,23 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
         }
         startFlip(dir);
       }
-      hovering = false;
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
+      el.style.cursor = "";
+      el.style.userSelect = "";
     };
 
-    window.addEventListener("pointerdown", onDown);
-    window.addEventListener("pointermove", onMove, { passive: false });
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onUp);
+    const onKey = (e: KeyboardEvent) => {
+      if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        if (!e.repeat && !pressed) startFlip(1);
+      }
+    };
+    preference.addEventListener("change", onMotion);
+    el.addEventListener("keydown", onKey);
+    el.addEventListener("pointerdown", onDown);
+    el.addEventListener("pointermove", onMove, { passive: false });
+    el.addEventListener("pointerup", onUp);
+    el.addEventListener("pointercancel", onUp);
+    el.addEventListener("lostpointercapture", onUp);
 
     // ── Simulation ──────────────────────────────────────────────────────────
     const G = GRAVITY * DT * DT;
@@ -1269,9 +1277,7 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       const aspect = w / h;
       camera.aspect = aspect;
 
-      // Frame the whole assembly when there is room. When there is not — a
-      // short container on a phone — frame the card instead and let the strap
-      // run off the top, rather than shrinking the badge to a stamp.
+      // Frame the card and the lower part of the strap within the hero.
       const bottom = CLIP_Y - GAP - CARD_H;
       const fit = (spanY: number, spanX: number, centreY: number) => {
         const z = Math.max(spanY / (2 * tanHalf), spanX / (2 * tanHalf * aspect)) * 1.01;
@@ -1281,31 +1287,39 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
 
       // The strap runs off the top edge rather than floating below it, the
       // way it does when a pass is hung on something above the window.
-      const top = ANCHOR_Y + 0.06;
-      const bot = bottom - 0.3;
-      let z = fit(top - bot, CARD_W * 1.3, (top + bot) / 2);
-      const cardFrac = CARD_W / (2 * z * tanHalf * aspect);
-      if (cardFrac < 0.42) {
-        fit(CARD_H * 1.45, CARD_W * 1.3, bottom + CARD_H / 2);
-      }
+      const top = ANCHOR_Y - 1.15;
+      const bot = bottom - 0.35;
+      fit(top - bot, CARD_W * 1.4, (top + bot) / 2);
       camera.updateProjectionMatrix();
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
     resize();
-    raf = requestAnimationFrame(frame);
+    // Stop both the physics and WebGL draws while readers are below the hero.
+    const visibility = new IntersectionObserver(([entry]) => {
+      cancelAnimationFrame(raf);
+      if (entry.isIntersecting) {
+        onVisible();
+        raf = requestAnimationFrame(frame);
+      }
+    });
+    visibility.observe(el);
 
     return () => {
+      visibility.disconnect();
       cancelAnimationFrame(raf);
       ro.disconnect();
       themeObs.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
-      window.removeEventListener("pointerdown", onDown);
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onUp);
-      document.body.style.cursor = "";
-      document.body.style.userSelect = "";
+      preference.removeEventListener("change", onMotion);
+      el.removeEventListener("keydown", onKey);
+      el.removeEventListener("pointerdown", onDown);
+      el.removeEventListener("pointermove", onMove);
+      el.removeEventListener("pointerup", onUp);
+      el.removeEventListener("pointercancel", onUp);
+      el.removeEventListener("lostpointercapture", onUp);
+      el.style.cursor = "";
+      el.style.userSelect = "";
       cardGeo.dispose();
       straps.forEach((st) => { st.geo.dispose(); scene.remove(st.mesh); });
       bandMat.dispose();
@@ -1325,5 +1339,6 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     };
   }, [onUnavailable]);
 
-  return <div ref={mount} className="w-full h-full" aria-hidden />;
+  return <div ref={mount} className="w-full h-full touch-pan-y rounded-lg"
+    role="button" aria-label="Flip Sharma Ketan’s desk pass" tabIndex={0} />;
 }

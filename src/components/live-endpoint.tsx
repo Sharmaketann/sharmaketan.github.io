@@ -73,7 +73,7 @@ export function LiveEndpoint() {
 
         <span className="ml-auto font-mono text-[9.5px] tabular-nums">
           {loading ? (
-            <span className="text-gray-400 dark:text-gray-600">requesting…</span>
+            <span className="text-slate-600 dark:text-slate-300">requesting…</span>
           ) : status ? (
             <span style={{ color: okish ? THEME.up : THEME.down }}>
               {status.code === 0 ? "network error" : `${status.code} · ${status.ms}ms`}

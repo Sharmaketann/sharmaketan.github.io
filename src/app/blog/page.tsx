@@ -38,7 +38,7 @@ export default function Blog() {
             <h1 className="text-3xl font-bold tracking-tight text-gray-900 dark:text-gray-100">
               All posts
             </h1>
-            <p className="font-mono text-[10px] text-gray-400 dark:text-gray-600 mt-1.5">
+            <p className="font-mono text-[10px] text-slate-600 dark:text-slate-300 mt-1.5">
               {undraftedBlogs.length} posts &middot; backend, APIs and the occasional chart
             </p>
           </div>

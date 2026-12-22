@@ -34,6 +34,7 @@ const space_grotesk = Space_Grotesk({
 const caveat = Caveat({
   subsets: ["latin"],
   display: "swap",
+  preload: false,
   variable: "--font-caveat",
 });
 
@@ -45,6 +46,7 @@ const architectsDaughter = Architects_Daughter({
   subsets: ["latin"],
   weight: "400",
   display: "swap",
+  preload: false,
   variable: "--font-architects-daughter",
 });
 
@@ -93,7 +95,7 @@ export const metadata: Metadata = {
     creator: siteMetadata.xHandle,
   },
   alternates: {
-    canonical: siteMetadata.siteUrl,
+    canonical: "./",
     types: {
       "application/rss+xml": `${siteMetadata.siteUrl}/feed.xml`,
     },
@@ -121,21 +123,9 @@ export default function RootLayout({
   return (
     <html lang="en" suppressHydrationWarning>
       <Head />
-      {/* body is full width and does the horizontal clipping; the max-w-5xl
-          cap sits on <main> instead. Both halves of that matter:
-
-          - It has to keep clipping. The ticker breaks out to 100vw, which is
-            wider than the document by the scrollbar, and without a clip here
-            that overhang scrolls the page sideways by ~8px. html's own clip
-            does not stop it.
-          - It cannot also be the 1024px box. The hanging pass is positioned
-            out into the page margin on purpose, and a clip on a 1024px body
-            sheared it off mid-card at the column edge. overflow-clip-margin
-            is not a way out: it suppresses the scroll but does not widen the
-            clip region. */}
       <body
         className={cn(
-          "min-h-screen overflow-x-clip antialiased bg-white text-gray-900 dark:bg-zinc-950 dark:text-gray-100",
+          "min-h-screen overflow-x-clip antialiased bg-white text-gray-900 dark:bg-[#10171c] dark:text-gray-100",
           space_grotesk.className,
           caveat.variable,
           architectsDaughter.variable,

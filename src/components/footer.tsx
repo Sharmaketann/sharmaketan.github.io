@@ -25,14 +25,14 @@ export function Footer() {
         <div className="flex items-center gap-3">
           <Link
             href="/contact"
-            className="text-xs text-gray-400 dark:text-gray-600 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
+            className="text-xs text-gray-600 dark:text-gray-300 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
           >
             Contact
           </Link>
           <span className="h-2.5 w-px bg-gray-200 dark:bg-zinc-800" />
           <Link
             href="/colophon"
-            className="text-xs text-gray-400 dark:text-gray-600 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
+            className="text-xs text-gray-600 dark:text-gray-300 hover:text-[#c08a3e] dark:hover:text-[#c08a3e] transition-colors"
           >
             Colophon
           </Link>

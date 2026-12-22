@@ -2,7 +2,7 @@ import { generatePageMetadata } from "../seo";
 
 export const metadata = generatePageMetadata({
   title: "Colophon",
-  description: "How this site is built — the stack, tools, and decisions behind sharmaketan.dev.",
+  description: "How this site is built — the stack, tools, and decisions behind sharmaketann.in.",
 });
 
 const stack = [
@@ -32,7 +32,8 @@ const stack = [
   {
     category: "Animations",
     items: [
-      { name: "Framer Motion", note: "Page transitions, timeline, floating card, footer game" },
+      { name: "Three.js", note: "Interactive WebGL desk pass with a fixed-step physics simulation" },
+      { name: "Framer Motion", note: "Career timeline and page interactions" },
     ],
   },
   {
@@ -80,7 +81,7 @@ export default function Colophon() {
       <div className="space-y-10">
         {stack.map((section) => (
           <div key={section.category}>
-            <h2 className="text-xs tracking-[0.18em] uppercase text-gray-400 dark:text-gray-500 mb-4">
+            <h2 className="text-xs tracking-[0.18em] uppercase text-slate-600 dark:text-slate-300 mb-4">
               {section.category}
             </h2>
             <ul className="space-y-3">

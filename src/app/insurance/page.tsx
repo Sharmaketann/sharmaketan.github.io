@@ -5,7 +5,7 @@ import styles from "./policy-desk.module.css";
 
 const description = "A case study in connecting 13+ insurers to one broker platform, by Sharma Ketan.";
 export const metadata: Metadata = {
-  title: "Insurance Engineering · Sharma Ketan",
+  title: "Insurance Engineering",
   description,
   alternates: { canonical: "/insurance" },
   openGraph: { title: "Insurance Engineering | Sharma Ketan", description, url: "/insurance", type: "website" },

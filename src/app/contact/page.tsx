@@ -62,8 +62,7 @@ export default function ContactPage() {
           </h1>
           <p className="text-sm text-gray-500 dark:text-gray-400 leading-relaxed">
             I&apos;m open to backend and platform roles, and happy to talk about
-            market-data pipelines, trading infrastructure or anything in the
-            insurance-tech corner. Email is the one I actually read.
+            market data pipelines, trading infrastructure and strategy backtesting. Email is the one I actually read.
           </p>
         </div>
 

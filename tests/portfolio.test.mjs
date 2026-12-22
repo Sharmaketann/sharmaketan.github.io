@@ -43,9 +43,26 @@ test("career curve extends past October and rolls into new months without new ro
   assert.equal(duringBreak.value, beforeBreak.value);
 });
 
-test("replaying the same ticks with an exchange-time check prevents a stale overwrite", async () => {
-  const { replay } = await import("../src/lib/replay.ts");
-  assert.deepEqual(replay(false).map(t => t.displayed), [101, 104, 102]);
-  assert.deepEqual(replay(true).map(t => t.displayed), [101, 104, 104]);
-  assert.deepEqual(replay(true).map(t => t.ignored), [false, false, true]);
+test("a simulated tick travels through both branches before reaching the screen", async () => {
+  const { snapshot, price, nodes, edges } = await import("../src/lib/replay.ts");
+  assert.deepEqual(new Set(edges.flatMap(e => [e.from, e.to])), new Set(nodes));
+  const steps = [0, 1, 2, 3, 4].map(n => snapshot(n, false));
+  assert.deepEqual(steps.map(s => s.transfers.length), [1, 2, 2, 2, 0]);
+  for (const [stage, node] of ["feed", "ingest", "redis", "socket", "terminal"].entries()) {
+    assert.equal(steps[stage].values[node], price(1));
+    if (stage) assert.equal(steps[stage - 1].values[node], price(0));
+  }
+  assert.equal(steps[4].archived, steps[4].latest);
+  assert.equal(snapshot(5, false).values.terminal, price(1));
+});
+
+test("a Redis outage freezes the streamed price without blocking history", async () => {
+  const { snapshot, chartPoints } = await import("../src/lib/replay.ts");
+  assert.deepEqual(snapshot(2, true).transfers.map(e => e.from), ["warehouse"]);
+  assert.deepEqual(snapshot(3, true).transfers.map(e => e.from), ["history"]);
+  const after = snapshot(9, true);
+  assert.equal(after.archived, 2);
+  assert.notEqual(chartPoints(after.archived), chartPoints(snapshot(8, true).archived));
+  assert.equal(after.latest, 0);
+  assert.match(after.values.terminal, /stale/);
 });

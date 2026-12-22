@@ -39,27 +39,6 @@ export const WORK: readonly WorkItem[] = [
     stack: ["TypeScript", "Node.js", "Python", "MongoDB", "Redis", "ClickHouse", "WebSocket"],
     href: "https://wizzer.in/",
   },
-  {
-    id: "insurance-platform",
-    outcome: "Portal engagement rose 20%. I received an internal award for my work on the launch.",
-    title: "Insurance Point of Sale platform",
-    org: "Insure Efficient",
-    summary:
-      "Insurers used different field names, status codes and identity checks. I led the team that gave brokers a single path from quote to policy issuance.",
-    points: [
-      "Our team unified 200+ APIs across 13+ insurers behind one broker workflow.",
-      "I helped redesign the workflow so each insurer could request identity verification at the right stage.",
-      "I designed the shared renewal workflow and owned backend security and data integrity."
-    ],
-    flowLabel: "Simplified quote-to-issue workflow",
-    flow: [
-      ["Broker portal", "Agents enter policy details and compare quotes in one place."],
-      ["Shared API", "The portal works with a consistent set of fields and statuses."],
-      ["Insurer adapter", "Map carrier-specific names, units and response codes into that shared format."],
-      ["Identity and issuance", "Ask for verification at the carrier’s required stage, then complete the policy."],
-    ],
-    stack: ["Node.js", "Express", "React", "MySQL", "AWS EC2", "REST"],
-  },
 ] as const;
 
 /** Shape for items in the WEB_APPS array. Reference this when adding new projects. */

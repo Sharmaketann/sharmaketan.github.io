@@ -6,7 +6,7 @@ import { generatePageMetadata } from "../seo";
 
 export const metadata = generatePageMetadata({
   title: "Projects",
-  description: "How I built a market replay simulator, led insurance integrations and built the API behind this portfolio.",
+  description: "How I built a market replay simulator and the services behind it, plus the API behind this portfolio.",
 });
 
 const action = "inline-flex min-h-[44px] items-center font-semibold text-[var(--ink-accent)] hover:underline underline-offset-4";
@@ -16,7 +16,7 @@ export default function Projects() {
     <section>
       <h1 className="text-4xl font-semibold tracking-tight sm:text-5xl">Selected work</h1>
       <p className="mb-8 mt-3 max-w-[64ch] leading-relaxed text-[var(--secondary-ink)]">
-        Two systems I worked on in production, plus the API behind this site.
+        How I debug a trading session and how this site serves delayed market data.
         The workflows are simplified to keep employer code and data private.
       </p>
 
@@ -52,11 +52,8 @@ export default function Projects() {
                 <p className="mt-4 border-t border-[var(--rule)] pt-4 text-sm leading-relaxed text-[var(--secondary-ink)]">{work.stack.join(" · ")}</p>
               </div>
               <div className="mt-2 flex flex-wrap gap-x-6">
-                {work.id === "trading" ? (
-                  <><Link href="/#labs" className={action}>Try market replay</Link><Link href="/backtest" className={action}>Run a backtest</Link></>
-                ) : (
-                  <><Link href="/insurance" className={action}>Insurance case study</Link><Link href="/insurance#quote-demo" className={action}>Compare carriers</Link></>
-                )}
+                <Link href="/#architecture" className={action}>Explore the architecture</Link>
+                <Link href="/backtest" className={action}>Run a backtest</Link>
               </div>
             </div>
           </article>

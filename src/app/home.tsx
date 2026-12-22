@@ -10,7 +10,7 @@ import { Tearsheet } from "@/components/tearsheet";
 import { PositionsBook } from "@/components/positions-book";
 import { LanyardPass } from "@/components/lanyard-pass";
 
-import { EngineeringLabs } from "@/components/engineering-labs";
+import { Architecture } from "@/components/architecture";
 
 const TECH = [
   "TypeScript", "Node.js", "Python", "MongoDB",
@@ -63,7 +63,7 @@ export default function Home() {
         type="application/ld+json"
         dangerouslySetInnerHTML={{ __html: JSON.stringify(JSON_LD) }}
       />
-      <section className="grid items-center gap-x-6 md:-mt-8 md:grid-cols-[1.4fr_1fr] lg:grid-cols-[1.5fr_1fr]">
+      <section className="grid items-center gap-x-6 md:-mt-8 md:grid-cols-[1.15fr_1fr]">
         <div className="border-b border-[var(--rule)] pb-6 pt-2 md:border-0 md:py-10">
           <p className="flex flex-wrap items-center gap-x-3 gap-y-1 text-sm font-medium text-[var(--ink-accent)] sm:text-base">
             Senior Backend Developer <span aria-hidden>/</span> Mumbai
@@ -72,13 +72,12 @@ export default function Home() {
             Sharma Ketan
           </h1>
           <p className="mt-6 max-w-[27ch] text-[clamp(1.4rem,2.6vw,2.15rem)] font-medium leading-[1.15] tracking-tight">
-            I build backend systems for trading and insurance.
+            I build the systems behind trading terminals.
           </p>
           <p className="mt-5 max-w-[57ch] text-base leading-relaxed text-[var(--secondary-ink)] lg:text-lg">
             At <a className="underline underline-offset-4" href={PORTFOLIO_CONFIG.currentEmployer.url}>Wizzer</a>,
-            I build market data pipelines and contribute to the backtesting engine.
-            Previously, I led the team that connected 13+ insurers to{" "}
-            <Link href="/insurance" className="underline underline-offset-4">one platform</Link>.
+            I stream market data and work on strategy backtesting.
+            I also built a local replay tool that lets me debug a trading day after the market closes.
           </p>
           <div className="mt-7 flex flex-wrap items-center gap-2 text-[13px] font-semibold sm:gap-3 sm:text-sm">
             <Link href="/projects" className="rounded-md bg-[#edbc73] px-2.5 py-3 sm:px-4 text-[#201905] hover:bg-[#f4ce96]">
@@ -87,13 +86,13 @@ export default function Home() {
             <a href={PORTFOLIO_CONFIG.resume} download className="rounded-md border border-slate-400 px-2.5 py-3 sm:px-4 hover:border-[var(--ink-accent)]">
               Résumé ↓
             </a>
-            <Link href="/contact" className="px-1 py-3 hover:underline">Contact</Link>
+            <Link href="#architecture" className="px-1 py-3 hover:underline">Data flow ↓</Link>
           </div>
         </div>
         <LanyardPass />
       </section>
 
-      <EngineeringLabs />
+      <Architecture />
 
       <section id="about" className="mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3">
@@ -103,7 +102,7 @@ export default function Home() {
         <div className="my-6 grid gap-5 leading-relaxed text-[var(--secondary-ink)] md:grid-cols-2 md:gap-12">
           <p>
             I started with SQL and .NET, moved into full-stack development at Sapio Analytics
-            and led a team building insurance software at Insure Efficient. Today I work
+            and later led a team integrating more than 200 partner APIs. Today I work
             with TypeScript and Python on real-time data, using Redis for fast reads
             and ClickHouse for analytics.
           </p>

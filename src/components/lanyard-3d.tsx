@@ -440,10 +440,12 @@ interface Link { a: number; b: number; rest: number; k: number }
 
 export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void }) {
   const mount = useRef<HTMLDivElement>(null);
+  const handle = useRef<HTMLButtonElement>(null);
 
   useEffect(() => {
     const el = mount.current;
-    if (!el) return;
+    const grip = handle.current;
+    if (!el || !grip) return;
 
     const preference = window.matchMedia("(prefers-reduced-motion: reduce)");
     let reduce = preference.matches;
@@ -451,8 +453,7 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
 
     // ── Scene ───────────────────────────────────────────────────────────────
     const scene = new THREE.Scene();
-    const FOV = 32;
-    const camera = new THREE.PerspectiveCamera(FOV, 1, 0.1, 100);
+    const camera = new THREE.OrthographicCamera(-1, 1, 1, -1, 0.1, 100);
     camera.position.set(0, 0, 11);
 
     let renderer: THREE.WebGLRenderer;
@@ -463,12 +464,13 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       onUnavailable();
       return;
     }
-    renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
+
     renderer.outputColorSpace = THREE.SRGBColorSpace;
     renderer.toneMapping = THREE.ACESFilmicToneMapping;
     renderer.toneMappingExposure = 1.05;
     el.appendChild(renderer.domElement);
-    renderer.domElement.style.touchAction = "none";
+    renderer.domElement.style.position = "absolute";
+    renderer.domElement.style.top = "0";
     renderer.domElement.style.display = "block";
     renderer.domElement.style.width = "100%";
     renderer.domElement.style.height = "100%";
@@ -560,6 +562,10 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       for (let i = 0; i < ROPE_N - 1; i++) link(b + i, b + i + 1, STRETCH, SEG);
       for (let i = 0; i < ROPE_N - 2; i++) link(b + i, b + i + 2, ROPE_BEND, SEG * 2);
     }
+
+    // Feed out extra webbing for long drags instead of stretching the card.
+    const webbing = cons.map((link) => ({ link, length: link.rest }));
+    let slack = 1;
 
     // The two runs meet. Rest length 0, so they are one point at the clip and
     // the load from the card is shared back up both sides.
@@ -821,13 +827,15 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     };
 
     // ── Interaction ─────────────────────────────────────────────────────────
-    // Only the pass owns pointer interaction. Capture a drag until release,
-    // but let vertical swipes scroll the page on touch screens.
+    // Only the projected badge captures input. Its oversized drawing surface
+    // stays transparent to the links, buttons and scroll gestures underneath.
     const ray = new THREE.Raycaster();
     const ptr = new THREE.Vector2();
     const dragPlane = new THREE.Plane(new THREE.Vector3(0, 0, 1), 0);
     const hitPt = new THREE.Vector3();
     const want = new THREE.Vector3();
+    let pixels = 1;
+    let origin = 0;
     let activePointer: number | null = null;
     let downAt = 0;
     let downX = 0;
@@ -835,18 +843,14 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     let moved = 0;
     let pressed = false;
 
-    const toNdc = (e: PointerEvent): boolean => {
+    const toNdc = (e: PointerEvent) => {
       const r = renderer.domElement.getBoundingClientRect();
-      if (e.clientX < r.left || e.clientX > r.right || e.clientY < r.top || e.clientY > r.bottom) {
-        return false;
-      }
       ptr.x = ((e.clientX - r.left) / r.width) * 2 - 1;
       ptr.y = -((e.clientY - r.top) / r.height) * 2 + 1;
-      return true;
     };
 
     const pickCard = (e: PointerEvent): THREE.Intersection | null => {
-      if (!toNdc(e)) return null;
+      toNdc(e);
       ray.setFromCamera(ptr, camera);
       const hits = ray.intersectObject(card, false);
       return hits.length ? hits[0] : null;
@@ -857,8 +861,7 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       const hit = pickCard(e);
       if (!hit) return;
       activePointer = e.pointerId;
-      el.setPointerCapture(e.pointerId);
-      el.focus({ preventScroll: true });
+      grip.setPointerCapture(e.pointerId);
 
       pressed = true;
       downAt = performance.now();
@@ -881,22 +884,33 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
         pp.px = pp.x; pp.py = pp.y; pp.pz = pp.z;
         want.set(pp.x, pp.y, pp.z);
         dragLink = { a: best, b: PTR, rest: 0, k: HOLD };
-        el.style.cursor = "grabbing";
-        el.style.userSelect = "none";
+        grip.style.cursor = "grabbing";
+        grip.style.userSelect = "none";
       }
       e.preventDefault();
     };
 
     const onMove = (e: PointerEvent) => {
       if (!pressed) {
-        el.style.cursor = pickCard(e) ? (reduce ? "pointer" : "grab") : "";
+        grip.style.cursor = pickCard(e) ? (reduce ? "pointer" : "grab") : "";
         return;
       }
       if (e.pointerId !== activePointer) return;
       moved = Math.max(moved, Math.hypot(e.clientX - downX, e.clientY - downY));
-      if (!toNdc(e)) return;
+      toNdc(e);
       ray.setFromCamera(ptr, camera);
-      if (ray.ray.intersectPlane(dragPlane, hitPt)) want.copy(hitPt);
+      if (ray.ray.intersectPlane(dragPlane, hitPt) && dragLink) {
+        // Bound the grip, including its offset from the centre. Capture is
+        // retained even when the user pulls past the edge of the viewport.
+        const k = dragLink.a - CARD0;
+        const x = rx[k] * Math.sign(nrm.z);
+        const y = ry[k] + CARD_H / 2;
+        want.set(
+          THREE.MathUtils.clamp(hitPt.x, camera.left + CARD_W / 2 + x, camera.right - CARD_W / 2 + x),
+          THREE.MathUtils.clamp(hitPt.y, camera.bottom + CARD_H / 2 + y, camera.top - CARD_H / 2 + y),
+          0,
+        );
+      }
       e.preventDefault();
     };
 
@@ -928,23 +942,21 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
         }
         startFlip(dir);
       }
-      el.style.cursor = "";
-      el.style.userSelect = "";
+      grip.style.cursor = "";
+      grip.style.userSelect = "";
     };
 
-    const onKey = (e: KeyboardEvent) => {
-      if (e.key === "Enter" || e.key === " ") {
-        e.preventDefault();
-        if (!e.repeat && !pressed) startFlip(1);
-      }
+    const onClick = (event: MouseEvent) => {
+      // Native keyboard / assistive technology activation has no pointer.
+      if (event.detail === 0 && !pressed) startFlip(1);
     };
     preference.addEventListener("change", onMotion);
-    el.addEventListener("keydown", onKey);
-    el.addEventListener("pointerdown", onDown);
-    el.addEventListener("pointermove", onMove, { passive: false });
-    el.addEventListener("pointerup", onUp);
-    el.addEventListener("pointercancel", onUp);
-    el.addEventListener("lostpointercapture", onUp);
+    grip.addEventListener("click", onClick);
+    grip.addEventListener("pointerdown", onDown);
+    grip.addEventListener("pointermove", onMove, { passive: false });
+    grip.addEventListener("pointerup", onUp);
+    grip.addEventListener("pointercancel", onUp);
+    grip.addEventListener("lostpointercapture", onUp);
 
     // ── Simulation ──────────────────────────────────────────────────────────
     const G = GRAVITY * DT * DT;
@@ -1057,6 +1069,27 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       }
     };
 
+    // Translate the entire lattice at an edge, preserving its shape. Cancel
+    // outward velocity on that axis so a throw cannot carry it out of frame.
+    const bounds = new THREE.Box2();
+    const contain = () => {
+      bounds.makeEmpty();
+      for (let i = CARD0; i < PTR; i++) {
+        bounds.expandByPoint(ptr.set(P[i].x, P[i].y));
+      }
+      const pad = 6 / pixels;
+      const dx = Math.max(0, camera.left + pad - bounds.min.x) + Math.min(0, camera.right - pad - bounds.max.x);
+      const dy = Math.max(0, camera.bottom + pad - bounds.min.y) + Math.min(0, camera.top - pad - bounds.max.y);
+      if (!dx && !dy) return;
+      for (let i = CARD0; i < PTR; i++) {
+        const p = P[i];
+        if (dx) p.px = p.x += dx;
+        if (dy) p.py = p.y += dy;
+      }
+      bounds.translate(ptr.set(dx, dy));
+      cardBasis();
+    };
+
     const step = () => {
       for (let s2 = 0; s2 < 2; s2++) {
         const a = anchors[s2];
@@ -1073,8 +1106,17 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
         pp.y += (want.y - pp.y) * FOLLOW;
         pp.z += (want.z - pp.z) * FOLLOW;
       }
+      let stretch = 1;
+      if (dragLink) {
+        const k = dragLink.a - CARD0;
+        const run = Math.hypot(want.x - rx[k] * Math.sign(nrm.z), ANCHOR_Y - want.y + ry[k] - GAP);
+        stretch = Math.max(1, run / ROPE_L);
+      }
+      slack += (stretch - slack) * (dragLink ? FOLLOW : 0.035);
+      for (const { link, length } of webbing) link.rest = length * slack;
       solve();
       turnAndFace();
+      contain();
     };
 
     // ── Mesh building ───────────────────────────────────────────────────────
@@ -1246,6 +1288,12 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
         cardBasis();
       }
 
+      contain();
+      const width = Math.max(44, (bounds.max.x - bounds.min.x) * pixels);
+      const height = Math.max(44, (bounds.max.y - bounds.min.y) * pixels);
+      grip.style.width = width + "px";
+      grip.style.height = height + "px";
+      grip.style.transform = `translate3d(${origin + cen.x * pixels - width / 2}px,${(camera.top - cen.y) * pixels - height / 2}px,0)`;
       buildCard();
       buildStraps();
       renderer.render(scene, camera);
@@ -1268,32 +1316,30 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     themeObs.observe(document.documentElement, { attributes: true, attributeFilter: ["class"] });
 
     // ── Resize ──────────────────────────────────────────────────────────────
-    const tanHalf = Math.tan((FOV * Math.PI) / 360);
+    // Keep the attachment over the right column, with a transparent canvas
+    // extending across the viewport so the badge can swing over the copy.
     const resize = () => {
-      const w = el.clientWidth;
+      const slot = el.getBoundingClientRect();
+      const w = document.documentElement.clientWidth;
       const h = el.clientHeight;
       if (!w || !h) return;
-      renderer.setSize(w, h, false);
-      const aspect = w / h;
-      camera.aspect = aspect;
-
-      // Frame the card and the lower part of the strap within the hero.
-      const bottom = CLIP_Y - GAP - CARD_H;
-      const fit = (spanY: number, spanX: number, centreY: number) => {
-        const z = Math.max(spanY / (2 * tanHalf), spanX / (2 * tanHalf * aspect)) * 1.01;
-        camera.position.set(0, centreY, z);
-        return z;
-      };
-
-      // The strap runs off the top edge rather than floating below it, the
-      // way it does when a pass is hung on something above the window.
-      const top = ANCHOR_Y - 1.15;
-      const bot = bottom - 0.35;
-      fit(top - bot, CARD_W * 1.4, (top + bot) / 2);
+      origin = slot.width / 2;
+      const top = ANCHOR_Y - 1.12;
+      const bottom = CLIP_Y - GAP - CARD_H - 0.35;
+      pixels = Math.min(h / (top - bottom), (w - 16) / Math.hypot(CARD_W, CARD_H));
+      camera.left = -(slot.left + origin) / pixels;
+      camera.right = camera.left + w / pixels;
+      camera.top = top;
+      camera.bottom = top - h / pixels;
       camera.updateProjectionMatrix();
+      renderer.domElement.style.left = -slot.left + "px";
+      renderer.domElement.style.width = w + "px";
+      renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2, Math.sqrt(3000000 / (w * h))));
+      renderer.setSize(w, h, false);
     };
     const ro = new ResizeObserver(resize);
     ro.observe(el);
+    ro.observe(document.documentElement);
     resize();
     // Stop both the physics and WebGL draws while readers are below the hero.
     const visibility = new IntersectionObserver(([entry]) => {
@@ -1312,14 +1358,14 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
       themeObs.disconnect();
       document.removeEventListener("visibilitychange", onVisible);
       preference.removeEventListener("change", onMotion);
-      el.removeEventListener("keydown", onKey);
-      el.removeEventListener("pointerdown", onDown);
-      el.removeEventListener("pointermove", onMove);
-      el.removeEventListener("pointerup", onUp);
-      el.removeEventListener("pointercancel", onUp);
-      el.removeEventListener("lostpointercapture", onUp);
-      el.style.cursor = "";
-      el.style.userSelect = "";
+      grip.removeEventListener("click", onClick);
+      grip.removeEventListener("pointerdown", onDown);
+      grip.removeEventListener("pointermove", onMove);
+      grip.removeEventListener("pointerup", onUp);
+      grip.removeEventListener("pointercancel", onUp);
+      grip.removeEventListener("lostpointercapture", onUp);
+      grip.style.cursor = "";
+      grip.style.userSelect = "";
       cardGeo.dispose();
       straps.forEach((st) => { st.geo.dispose(); scene.remove(st.mesh); });
       bandMat.dispose();
@@ -1339,6 +1385,10 @@ export default function Lanyard3D({ onUnavailable }: { onUnavailable: () => void
     };
   }, [onUnavailable]);
 
-  return <div ref={mount} className="w-full h-full touch-pan-y rounded-lg"
-    role="button" aria-label="Flip Sharma Ketan’s desk pass" tabIndex={0} />;
+  return (
+    <div ref={mount} className="pointer-events-none absolute inset-0">
+      <button ref={handle} type="button" aria-label="Flip Sharma Ketan’s desk pass"
+        className="pointer-events-auto absolute left-0 top-0 touch-none rounded-lg" />
+    </div>
+  );
 }

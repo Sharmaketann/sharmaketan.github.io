@@ -36,7 +36,6 @@ export function Header() {
           <span><strong>Sharma Ketan</strong><small>Insurance engineering</small></span>
         </Link>
         <nav aria-label="Insurance portfolio" className="policy-nav-list">
-          <Link href="/">Trading desk</Link>
           <a href="#case-study">Case study</a>
           <a href="#quote-demo">Carrier demo</a>
           <Link className="policy-nav-contact" href="/contact">Get in touch ↗</Link>

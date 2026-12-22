@@ -231,6 +231,7 @@ async function readProjects(): Promise<SourceDoc[]> {
   // of step with the site the way a parallel copy would.
   const mod = await import(pathToFileURL(path.join(ROOT, "src", "data", "projects.ts")).href);
   const work = (mod.WORK ?? []) as ReadonlyArray<{
+    id: string;
     title: string;
     org: string;
     summary: string;
@@ -259,7 +260,7 @@ async function readProjects(): Promise<SourceDoc[]> {
         { t: "p" as const, s: w.stack.join(" · ") },
       ],
       kind: "project" as const,
-      href: `/projects#${slugify(w.title)}`,
+      href: `/projects#${w.id}`,
       file: "",
       pages: Math.max(1, Math.ceil(prose.length / 2600)),
     };

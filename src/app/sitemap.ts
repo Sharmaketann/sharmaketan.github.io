@@ -9,7 +9,7 @@ export default function sitemap(): MetadataRoute.Sitemap {
     lastModified: post.publishedAt,
   }));
 
-  const routes = ["", "blog", "projects", "insurance", "book-journey", "colophon", "api-docs", "backtest", "contact", "cv", "desk"].map((route) => ({
+  const routes = ["", "blog", "projects", "book-journey", "colophon", "api-docs", "backtest", "contact", "cv", "desk"].map((route) => ({
     url: `${siteUrl}/${route}`,
     changeFrequency: route === "" ? "weekly" : "monthly" as "weekly" | "monthly",
     priority: route === "" ? 1.0 : 0.8,

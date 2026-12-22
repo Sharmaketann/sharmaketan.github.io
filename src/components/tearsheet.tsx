@@ -3,14 +3,6 @@
 import { useCareerDate } from "@/components/career-clock";
 import { label, heldLabel, tearsheet } from "@/data/career";
 
-/**
- * The headline block, shaped like a fund factsheet rather than a CV.
- *
- * It replaced "200+ APIs integrated / 13+ insurers connected", which are
- * activity metrics — the equivalent of quoting how many trades you placed.
- *
- * Every duration comes from the same career data as the Journey page.
- */
 export function Tearsheet() {
   const now = useCareerDate();
 
@@ -24,7 +16,7 @@ export function Tearsheet() {
       v: s.open ? `${s.open.symbol} · ${heldLabel(s.openMonths)}` : "—",
       tone: "up",
     },
-    { k: "Longest role", v: `${s.longest.symbol} · ${heldLabel(s.longestMonths)}` },
+    { k: "Longest role", v: heldLabel(s.longestMonths) },
     { k: "Sectors", v: String(s.sectors) },
   ];
 

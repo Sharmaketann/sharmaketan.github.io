@@ -61,17 +61,17 @@ export const POSITIONS: Position[] = [
     tags: ["TypeScript", "Node.js", "Python", "MongoDB", "Redis", "ClickHouse"],
   },
   {
-    symbol: "INSEFF",
-    org: "Insure Efficient",
+    symbol: "APIS",
+    org: "Partner integrations",
     role: "Full Stack Lead Developer",
-    sector: "Insurance",
+    sector: "Financial services",
     start: [2023, 10],
     end: [2025, 11],
     result: "+20% engagement",
-    note: "Led a team building insurance technology that actually works — from a scalable POS portal to deep API integrations across 13+ carriers.",
+    note: "Led the full-stack team that shipped a point-of-sale platform with a common API for multiple partners.",
     marks: [
       "Led development of a scalable Point of Sale portal, boosting engagement by 20%",
-      "Integrated 200+ APIs from 13+ insurance carriers",
+      "Integrated 200+ APIs across 13+ partners",
       "Owned security and integrity of all backend systems",
       "Partnered with the Risk team and DevOps for smooth deployments",
       "Awarded for outstanding performance on the new POS portal",
@@ -154,7 +154,7 @@ export function tearsheet(now: Date | null) {
 export function buildCareerCurve(now: Date | null) {
   const start = Math.min(...POSITIONS.map((p) => asIndex(p.start)));
   const end = now ? Math.max(start, asIndex([now.getUTCFullYear(), now.getUTCMonth()])) : start;
-  const slopes: Record<string, number> = { USHYAKU: 0.7, SAPIO: 1.1, INSEFF: 1.7, WIZZER: 2.3 };
+  const slopes: Record<string, number> = { USHYAKU: 0.7, SAPIO: 1.1, APIS: 1.7, WIZZER: 2.3 };
   let value = 4;
   return Array.from({ length: end - start + 1 }, (_, i) => {
     const index = start + i;

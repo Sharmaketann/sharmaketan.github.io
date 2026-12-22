@@ -30,7 +30,7 @@ const LONG: { claim: string; why: string }[] = [
   },
   {
     claim: "One adapter per partner",
-    why: "200 carrier APIs taught me this. A branch per quirk is a codebase nobody can change; an adapter per partner is one nobody has to.",
+    why: "200 partner APIs taught me this. A branch per quirk is a codebase nobody can change; an adapter per partner is one nobody has to.",
   },
   {
     claim: "Costs in the backtest",

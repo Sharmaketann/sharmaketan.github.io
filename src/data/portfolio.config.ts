@@ -67,7 +67,6 @@ export const PORTFOLIO_CONFIG = {
   /** Drives the header. Add or remove routes here to update the nav. */
   nav: [
     { path: "/projects", name: "Work" },
-    { path: "/#architecture", name: "Architecture" },
     { path: "/book-journey", name: "Experience" },
     { path: "/blog", name: "Writing" },
     { path: "/contact", name: "Contact" },

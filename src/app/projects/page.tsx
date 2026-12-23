@@ -52,7 +52,6 @@ export default function Projects() {
                 <p className="mt-4 border-t border-[var(--rule)] pt-4 text-sm leading-relaxed text-[var(--secondary-ink)]">{work.stack.join(" · ")}</p>
               </div>
               <div className="mt-2 flex flex-wrap gap-x-6">
-                <Link href="/#architecture" className={action}>Explore the architecture</Link>
                 <Link href="/backtest" className={action}>Run a backtest</Link>
               </div>
             </div>

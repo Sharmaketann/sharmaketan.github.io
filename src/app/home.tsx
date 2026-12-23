@@ -10,8 +10,6 @@ import { Tearsheet } from "@/components/tearsheet";
 import { PositionsBook } from "@/components/positions-book";
 import { LanyardPass } from "@/components/lanyard-pass";
 
-import { Architecture } from "@/components/architecture";
-
 const TECH = [
   "TypeScript", "Node.js", "Python", "MongoDB",
   "Redis", "ClickHouse", "WebSocket", "React", "Next.js",
@@ -86,13 +84,11 @@ export default function Home() {
             <a href={PORTFOLIO_CONFIG.resume} download className="rounded-md border border-slate-400 px-2.5 py-3 sm:px-4 hover:border-[var(--ink-accent)]">
               Résumé ↓
             </a>
-            <Link href="#architecture" className="px-1 py-3 hover:underline">Data flow ↓</Link>
+            <Link href="/contact" className="px-1 py-3 hover:underline">Contact</Link>
           </div>
         </div>
         <LanyardPass />
       </section>
-
-      <Architecture />
 
       <section id="about" className="mt-14">
         <div className="flex flex-wrap items-baseline justify-between gap-3">

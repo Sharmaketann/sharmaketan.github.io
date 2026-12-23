@@ -29,8 +29,8 @@ const LONG: { claim: string; why: string }[] = [
     why: "A feed you cannot keep up with is a design problem. A larger buffer only moves the failure later and makes it harder to read.",
   },
   {
-    claim: "One adapter per partner",
-    why: "200 partner APIs taught me this. A branch per quirk is a codebase nobody can change; an adapter per partner is one nobody has to.",
+    claim: "One adapter per insurer",
+    why: "Integrating 200+ APIs taught me to keep each insurer’s field names and validation rules in its own adapter. That keeps the quote workflow the same across insurers.",
   },
   {
     claim: "Costs in the backtest",

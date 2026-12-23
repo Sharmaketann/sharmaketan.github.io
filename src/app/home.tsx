@@ -4,6 +4,7 @@ import { allBlogs } from "contentlayer/generated";
 import { BlogCard } from "@/components/blog-card";
 import React from "react";
 import { PORTFOLIO_CONFIG } from "@/data/portfolio.config";
+import { EIB_NAME } from "@/data/career";
 import Link from "next/link";
 import { CareerCurve } from "@/components/career-curve";
 import { Tearsheet } from "@/components/tearsheet";
@@ -97,8 +98,8 @@ export default function Home() {
         </div>
         <div className="my-6 grid gap-5 leading-relaxed text-[var(--secondary-ink)] md:grid-cols-2 md:gap-12">
           <p>
-            I started with SQL and .NET, moved into full-stack development at Sapio Analytics
-            and later led a team integrating more than 200 partner APIs. Today I work
+            I started with SQL and .NET and moved into full-stack development at Sapio Analytics.
+            At {EIB_NAME}, I led a team that integrated 200+ APIs across 13+ insurers. Today I work
             with TypeScript and Python on real-time data, using Redis for fast reads
             and ClickHouse for analytics.
           </p>

@@ -44,6 +44,8 @@ export function heldLabel(months: number | null): string {
   return `${y}y ${m}m`;
 }
 
+export const EIB_NAME = "Efficient Insurance Brokers";
+
 export const POSITIONS: Position[] = [
   {
     symbol: "WIZZER",
@@ -61,8 +63,8 @@ export const POSITIONS: Position[] = [
     tags: ["TypeScript", "Node.js", "Python", "MongoDB", "Redis", "ClickHouse"],
   },
   {
-    symbol: "APIS",
-    org: "Partner integrations",
+    symbol: "EIB",
+    org: EIB_NAME,
     role: "Full Stack Lead Developer",
     sector: "Financial services",
     start: [2023, 10],
@@ -154,7 +156,7 @@ export function tearsheet(now: Date | null) {
 export function buildCareerCurve(now: Date | null) {
   const start = Math.min(...POSITIONS.map((p) => asIndex(p.start)));
   const end = now ? Math.max(start, asIndex([now.getUTCFullYear(), now.getUTCMonth()])) : start;
-  const slopes: Record<string, number> = { USHYAKU: 0.7, SAPIO: 1.1, APIS: 1.7, WIZZER: 2.3 };
+  const slopes: Record<string, number> = { USHYAKU: 0.7, SAPIO: 1.1, EIB: 1.7, WIZZER: 2.3 };
   let value = 4;
   return Array.from({ length: end - start + 1 }, (_, i) => {
     const index = start + i;

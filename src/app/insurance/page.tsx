@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Link from "next/link";
+import { EIB_NAME } from "@/data/career";
 import { PolicyExplorer, QuoteDemo, PolicyIcon } from "./quote-demo";
 import styles from "./policy-desk.module.css";
 
@@ -24,7 +25,7 @@ export default function InsurancePage() {
         <div className={styles.heroCopy}>
           <p className={styles.eyebrow}><PolicyIcon name="shield" /> Insurance engineering portfolio</p>
           <h1 id="insurance-title">One broker platform.<br /><strong>13+ insurers.</strong></h1>
-          <p className={styles.lede}>I’m Sharma Ketan. I led the team at Insure Efficient that took insurer integrations from onboarding and API standardisation to production.</p>
+          <p className={styles.lede}>I’m Sharma Ketan. I led the team at {EIB_NAME} that took insurer integrations from onboarding and API standardisation to production.</p>
           <div className={styles.actions}>
             <a className={styles.primary} href="#case-study">Explore the case study <span aria-hidden="true">↘</span></a>
             <a className={styles.secondary} href={resume} download>Download insurance résumé <span aria-hidden="true">↓</span></a>
@@ -38,7 +39,7 @@ export default function InsurancePage() {
       </section>
       <section className={styles.section} id="case-study" aria-labelledby="case-study-title">
         <div className={styles.sectionHead}>
-          <div><p className={styles.eyebrow}>Insure Efficient · Case study</p><h2 id="case-study-title">What I led</h2></div>
+          <div><p className={styles.eyebrow}>{EIB_NAME} · Case study</p><h2 id="case-study-title">What I led</h2></div>
           <p>One broker journey had to work across different insurers without hiding the rules that made each one different.</p>
         </div>
         <div className={styles.ownership}>

@@ -58,7 +58,7 @@ function Row({ p, now, index }: { p: Position; now: Date | null; index: number }
             {p.symbol}
           </span>
 
-          <span className="text-[13px] font-semibold text-gray-900 dark:text-gray-100 truncate">
+          <span className="min-w-0 text-[13px] font-semibold text-gray-900 dark:text-gray-100">
             {p.role}
             <span className="hidden md:inline font-normal text-slate-600 dark:text-slate-300">
               {" · "}{p.org}
